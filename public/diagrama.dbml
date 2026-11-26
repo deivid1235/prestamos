@@ -1,0 +1,101 @@
+Table roles {
+  id bigint [pk, increment]
+  name varchar(255)
+  guard_name varchar(255)
+  descripcion text
+  estado boolean [default: true]
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table tipo_documentos {
+  id bigint [pk, increment]
+  nombre varchar(100)
+  descripcion text
+  estado boolean [default: true]
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table generos {
+  id bigint [pk, increment]
+  nombre varchar(100)
+  descripcion text
+  estado boolean [default: true]
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table estado_civil {
+  id bigint [pk, increment]
+  nombre varchar(100)
+  descripcion text
+  estado boolean [default: true]
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table nivel_riesgo {
+  id bigint [pk, increment]
+  nombre varchar(100)
+  descripcion text
+  estado boolean [default: true]
+  created_at timestamp
+  updated_at timestamp
+}
+
+
+Table clientes {
+  id bigint [pk, increment]
+
+  // DATOS PERSONALES
+  nombre varchar(100)
+  apellidos varchar(100)
+  tipodocumento_id bigint [not null, ref: > tipo_documentos.id]
+  numero_documento varchar(20) [unique]
+  nacionalidad varchar(100)
+  fecha_nacimiento date
+  genero_id bigint [not null, ref: > generos.id]
+  estado_civil_id bigint [not null, ref: > estado_civil.id]
+
+  // DATOS LABORALES
+  ocupacion varchar(100)
+  empresa varchar(150)
+  cargo varchar(100)
+  telefono_trabajo varchar(20)
+
+  // DATOS ECONÓMICOS
+  ingreso_mensual decimal(12,2)
+  gastos_mensuales decimal(12,2)
+  capacidad_pago decimal(12,2)
+  deudas decimal(12,2)
+  banco_principal varchar(100)
+  numero_cuenta varchar(30)
+
+  // EVALUACIÓN CREDITICIA
+  nivel_riesgo_id bigint [ref: > nivel_riesgo.id]
+  score_financiero int
+
+  // DIRECCIÓN
+  direccion_completa varchar(255)
+  distrito varchar(100)
+  ciudad varchar(100)
+  codigo_postal varchar(15)
+
+  // CONTACTO
+  telefono_personal varchar(20)
+  correo_electronico varchar(150)
+
+  // DOCUMENTOS Y OBSERVACIONES
+  foto varchar(255)
+  foto_dni varchar(255)
+  codigo_qr varchar(255)
+  nota text
+
+
+  // CONTROL
+  estado boolean [default: true]
+  created_at timestamp
+  updated_at timestamp
+}
+
