@@ -43,7 +43,22 @@ Route::middleware('auth')->group(function () {
     Route::get('/configuracion/nivelriesgo/{id}/edit', [App\Http\Controllers\NivelRiesgoController::class, 'edit'])->name('configuracion.nivelriesgo.edit')->middleware('auth');
     Route::put('/configuracion/nivelriesgo/{id}', [App\Http\Controllers\NivelRiesgoController::class, 'update'])->name('configuracion.nivelriesgo.update')->middleware('auth');
     Route::delete('/configuracion/nivelriesgo/{id}', [App\Http\Controllers\NivelRiesgoController::class, 'destroy'])->name('configuracion.nivelriesgo.destroy')->middleware('auth');
+    //Tipo cliente
+    Route::get('/configuracion/tipocliente', [App\Http\Controllers\TipoClienteController::class, 'index'])->name('configuracion.tipocliente')->middleware('auth');
+    Route::post('/configuracion/tipocliente', [App\Http\Controllers\TipoClienteController::class, 'store'])->name('configuracion.tipocliente.store')->middleware('auth');
+    Route::get('/configuracion/tipocliente/{id}/edit', [App\Http\Controllers\TipoClienteController::class, 'edit'])->name('configuracion.tipocliente.edit')->middleware('auth');
+    Route::put('/configuracion/tipocliente/{id}', [App\Http\Controllers\TipoClienteController::class, 'update'])->name('configuracion.tipocliente.update')->middleware('auth');
+    Route::delete('/configuracion/tipocliente/{id}', [App\Http\Controllers\TipoClienteController::class, 'destroy'])->name('configuracion.tipocliente.destroy')->middleware('auth');
     //Cliente
     Route::get('/admin/cliente', [App\Http\Controllers\ClienteController::class, 'index'])->name('admin.cliente')->middleware('auth');
+    Route::post('/admin/cliente', [App\Http\Controllers\ClienteController::class, 'store'])->name('admin.cliente.store')->middleware('auth');
+    Route::get('/admin/cliente/{id}/edit', [App\Http\Controllers\ClienteController::class, 'edit'])->name('admin.cliente.edit')->middleware('auth');
+    Route::put('/admin/cliente/{id}', [App\Http\Controllers\ClienteController::class, 'update'])->name('admin.cliente.update')->middleware('auth');
+    Route::delete('/admin/cliente/{id}', [App\Http\Controllers\ClienteController::class, 'destroy'])->name('admin.cliente.destroy')->middleware('auth');
+    //Reportecliente
+    Route::get('/admin/cliente/reporte', [App\Http\Controllers\ReporteClienteController::class, 'index'])->name('admin.cliente.reporte')->middleware('auth');
+Route::get('/admin/cliente/reporte/pdf/{cliente}', [App\Http\Controllers\ReporteClienteController::class, 'pdf'])
+    ->name('admin.cliente.reporte.pdf')
+    ->middleware('auth');
 
 });

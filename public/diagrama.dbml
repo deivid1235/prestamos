@@ -44,6 +44,15 @@ Table nivel_riesgo {
   updated_at timestamp
 }
 
+Table tipo_cliente {
+  id bigint [pk, increment]
+  nombre varchar(100)
+  descripcion text
+  estado boolean [default: true]
+  created_at timestamp
+  updated_at timestamp
+}
+
 
 Table clientes {
   id bigint [pk, increment]
@@ -57,6 +66,7 @@ Table clientes {
   fecha_nacimiento date
   genero_id bigint [not null, ref: > generos.id]
   estado_civil_id bigint [not null, ref: > estado_civil.id]
+  tipo_cliente_id bigint [not null, ref: > tipo_cliente.id]
 
   // DATOS LABORALES
   ocupacion varchar(100)

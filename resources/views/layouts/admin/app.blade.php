@@ -476,8 +476,8 @@
                             </li>
 
                             {{-- CLIENTES --}}
-                            <li class="nav-parent {{ request()->routeIs('admin.cliente') ? 'nav-expanded' : '' }}"
-                                    style="{{ request()->routeIs( 'admin.cliente') ? 'display: block;' : '' }}">
+                            <li class="nav-parent {{ request()->routeIs('admin.cliente','admin.cliente.reporte') ? 'nav-expanded' : '' }}"
+                                    style="{{ request()->routeIs( 'admin.cliente','admin.cliente.reporte') ? 'display: block;' : '' }}">
                                     <a class="nav-link" href="#">
                                         <i class="fas fa-users"></i>
                                         <span>Clientes</span>
@@ -495,7 +495,6 @@
                                     </ul>
                                     <ul class="nav-children"
                                         style="{{ request()->routeIs('admin.cliente') ? 'display: block !important;' : '' }}">
-
                                         <li class="{{ request()->routeIs('admin.cliente') ? 'nav-active' : '' }}">
                                             <a class="nav-link" href="{{ route('admin.cliente') }}">
                                                 <i class="fas fa-user-plus"></i>
@@ -503,11 +502,12 @@
                                             </a>
                                         </li>
                                     </ul>
-                                    <ul class="nav-children">
-                                        <li>
-                                            <a class="nav-link" href="#">
-                                                <i class="fas fa-chart-pie"></i>
-                                                <span>Reportes</span>
+                                    <ul class="nav-children"
+                                        style="{{ request()->routeIs('admin.cliente.reporte') ? 'display: block !important;' : '' }}">
+                                        <li class="{{ request()->routeIs('admin.cliente.reporte') ? 'nav-active' : '' }}">
+                                            <a class="nav-link" href="{{ route('admin.cliente.reporte') }}">
+                                                <i class="fas fa-user-plus"></i>
+                                                <span>Reporte</span>
                                             </a>
                                         </li>
                                     </ul>

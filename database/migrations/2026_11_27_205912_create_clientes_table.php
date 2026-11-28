@@ -21,6 +21,7 @@ return new class extends Migration
             $table->date('fecha_nacimiento');
             $table->foreignId('genero_id') ->constrained('generos');
             $table->foreignId('estado_civil_id')->constrained('estado_civils');
+            $table->foreignId('tipo_cliente_id')->constrained('tipo_clientes');
             $table->string('ocupacion', 100)->nullable();
             $table->string('empresa', 150)->nullable();
             $table->string('cargo', 100)->nullable();

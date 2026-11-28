@@ -35,6 +35,7 @@
         <div class="px-6 py-6">
             <ul class="space-y-4 list-disc list-inside marker:text-slate-800">
                 <li><a href="" class="text-gray-800 text-sm hover:underline">Empresa</a></li>
+                <li><a href="{{ route('configuracion.tipocliente') }}" class="text-gray-800 text-sm hover:underline">Tipo Cliente</a></li> 
             </ul>
         </div>
     </div>
