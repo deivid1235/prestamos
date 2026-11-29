@@ -74,6 +74,28 @@
             </ul>
         </div>
     </div>
+    <div class="col-span-12 md:col-span-4 bg-white rounded-2xl shadow-md overflow-hidden">
+        <div class="bg-blue-50 px-3 py-1">
+            <h2 class="text-blue-900 font-bold text-base">Préstamos</h2>
+        </div>
+        <div class="px-6 py-6">
+            <ul class="space-y-4 list-disc list-inside marker:text-slate-800">
+                <li>
+                    <a href="{{ route('configuracion.tipointeres') }}"class="text-gray-800 text-sm hover:underline">Tipo de interés</a>
+                </li>
+                <li>
+                    <a href="{{ route('configuracion.unidad') }}"class="text-gray-800 text-sm hover:underline">Unidad</a>
+                </li>
+                <li>
+                    <a href="{{ route('configuracion.plazoprestamo') }}"class="text-gray-800 text-sm hover:underline">Plazo de préstamo</a>
+                </li>
+                <li>
+                    <a href="{{ route('configuracion.tipogarantia') }}" class="text-gray-800 text-sm hover:underline"> Tipo de garantía</a>  
+                </li>
+
+            </ul>
+        </div>
+    </div>
 
 </div>
 

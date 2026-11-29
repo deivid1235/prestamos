@@ -21,12 +21,15 @@ class ReporteClienteController extends Controller
     }
 
 
-    public function pdf(Cliente $cliente)
+    public function pdf(Cliente $cliente, Request $request)
     {
-        $cliente->load(['tipoDocumento', 'genero','estadoCivil','tipoCliente','nivelRiesgo',]);
+        $cliente->load(['tipoDocumento','genero','estadoCivil','tipoCliente','nivelRiesgo']);
         $pdf = Pdf::loadView('admin.cliente.reporte.pdf',compact('cliente'));
-        return $pdf->stream('ficha-cliente-' . $cliente->id . '.pdf');
+        $nombre = 'ficha-cliente-' . $cliente->id . '.pdf';
+        if ($request->accion === 'descargar') {
+            return $pdf->download($nombre);
+        }
+        return $pdf->stream($nombre);
     }
-
 
 }

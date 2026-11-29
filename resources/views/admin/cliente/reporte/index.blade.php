@@ -178,11 +178,46 @@
                             </span>
                         </td>
                         <td class="py-3.5 px-4 text-right align-middle whitespace-nowrap">
-                            <a href="{{ route('admin.cliente.reporte.pdf', $cliente->id) }}" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-neutral-950 hover:text-white hover:border-neutral-950 transition-colors"
-                               title="Descargar o ver PDF">
+                            <a href="{{ route('admin.cliente.reporte.pdf', ['cliente' => $cliente->id, 'accion' => 'descargar']) }}"
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-neutral-950 hover:text-white hover:border-neutral-950 transition-colors"
+                                title="Descargar PDF">
                                 <i class="fa-solid fa-file-pdf text-rose-600"></i>
                                 <span>PDF</span>
                             </a>
+                            
+                            <button type="button" onclick="const modal = document.getElementById('modalVerCliente{{ $cliente->id }}'); modal.classList.remove('hidden'); modal.classList.add('flex');"
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-neutral-950 hover:text-white hover:border-neutral-950 transition-colors"
+                                title="Visualizar PDF">
+
+                                <i class="fa-solid fa-file-pdf text-rose-600"></i>
+                                <span>Ver PDF</span>
+                            </button>
+
+                            <div id="modalVerCliente{{ $cliente->id }}" class="hidden fixed inset-0 z-[99999] items-center justify-center p-3 sm:p-5">
+                                <div class="absolute inset-0 bg-black/10"
+                                    onclick=" const modal = document.getElementById('modalVerCliente{{ $cliente->id }}'); modal.classList.add('hidden');modal.classList.remove('flex');">
+                                </div>
+                                <div class="relative z-10 bg-white w-full max-w-5xl h-[90vh] mx-auto rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+                                    <div class="shrink-0 flex items-center justify-between px-4 sm:px-6 py-4 border-b border-slate-200 bg-white">
+                                        <div>
+                                            <h2 class="text-base sm:text-lg font-bold text-slate-800">
+                                                <i class="fa-solid fa-file-pdf text-red-600 mr-2"></i>
+                                                Ficha del cliente
+                                            </h2>
+                                            <p class="text-sm text-slate-500">Cliente N° {{ $cliente->id }}</p>
+                                        </div>
+                                        <button type="button" onclick=" const modal = document.getElementById('modalVerCliente{{ $cliente->id }}'); modal.classList.add('hidden');modal.classList.remove('flex');"
+                                            class="w-10 h-10 shrink-0 flex items-center justify-center rounded-xl bg-slate-100 hover:bg-red-100 text-slate-600 hover:text-red-600 transition">
+                                            <i class="fa-solid fa-xmark text-xl"></i>
+                                        </button>
+                                    </div>
+                                    <div class="flex-1 min-h-0 overflow-hidden bg-slate-200">
+                                        <iframe src="{{ route('admin.cliente.reporte.pdf', $cliente->id) }}"
+                                            class="w-full h-full border-0 block" title="Visualizar ficha del cliente">
+                                        </iframe>
+                                    </div>
+                                </div>
+                            </div>
                         </td>
                     </tr>
                 @empty

@@ -109,3 +109,42 @@ Table clientes {
   updated_at timestamp
 }
 
+
+Table tipo_interes {
+  id bigint [pk, increment]
+  nombre varchar(100) [not null]
+  descripcion text
+  estado boolean [not null, default: true]
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table unidades {
+  id bigint [pk, increment]
+  nombre varchar(100) [not null]
+  abreviatura varchar(20) [not null]
+  descripcion text
+  estado boolean [not null, default: true]
+  created_at timestamp
+  updated_at timestamp
+}
+
+
+Table plazo_prestamo {
+  id bigint [pk, increment]
+  nombre varchar(100) [not null]
+  cantidad int [not null]
+  unidad_id bigint [ref: > unidades.id]
+  estado boolean [not null, default: true]
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table tipo_garantia {
+  id bigint [pk, increment]
+  nombre varchar(100) [not null]
+  descripcion text
+  estado boolean [not null, default: true]
+  created_at timestamp
+  updated_at timestamp
+}

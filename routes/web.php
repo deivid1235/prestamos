@@ -57,8 +57,31 @@ Route::middleware('auth')->group(function () {
     Route::delete('/admin/cliente/{id}', [App\Http\Controllers\ClienteController::class, 'destroy'])->name('admin.cliente.destroy')->middleware('auth');
     //Reportecliente
     Route::get('/admin/cliente/reporte', [App\Http\Controllers\ReporteClienteController::class, 'index'])->name('admin.cliente.reporte')->middleware('auth');
-Route::get('/admin/cliente/reporte/pdf/{cliente}', [App\Http\Controllers\ReporteClienteController::class, 'pdf'])
-    ->name('admin.cliente.reporte.pdf')
-    ->middleware('auth');
+    Route::get('/admin/cliente/reporte/pdf/{cliente}', [App\Http\Controllers\ReporteClienteController::class, 'pdf'])->name('admin.cliente.reporte.pdf')->middleware('auth');
+    //Tipo Interes
+    Route::get('/configuracion/tipointeres', [App\Http\Controllers\TipoInteresController::class, 'index'])->name('configuracion.tipointeres')->middleware('auth');
+    Route::post('/configuracion/tipointeres', [App\Http\Controllers\TipoInteresController::class, 'store'])->name('configuracion.tipointeres.store')->middleware('auth');
+    Route::get('/configuracion/tipointeres/{id}/edit', [App\Http\Controllers\TipoInteresController::class, 'edit'])->name('configuracion.tipointeres.edit')->middleware('auth');
+    Route::put('/configuracion/tipointeres/{id}', [App\Http\Controllers\TipoInteresController::class, 'update'])->name('configuracion.tipointeres.update')->middleware('auth');
+    Route::delete('/configuracion/tipointeres/{id}', [App\Http\Controllers\TipoInteresController::class, 'destroy'])->name('configuracion.tipointeres.destroy')->middleware('auth');
+    //Unidad
+    Route::get('/configuracion/unidad', [App\Http\Controllers\UnidadController::class, 'index'])->name('configuracion.unidad')->middleware('auth');
+    Route::post('/configuracion/unidad', [App\Http\Controllers\UnidadController::class, 'store'])->name('configuracion.unidad.store')->middleware('auth');
+    Route::get('/configuracion/unidad/{id}/edit', [App\Http\Controllers\UnidadController::class, 'edit'])->name('configuracion.unidad.edit')->middleware('auth');
+    Route::put('/configuracion/unidad/{id}', [App\Http\Controllers\UnidadController::class, 'update'])->name('configuracion.unidad.update')->middleware('auth');
+    Route::delete('/configuracion/unidad/{id}', [App\Http\Controllers\UnidadController::class, 'destroy'])->name('configuracion.unidad.destroy')->middleware('auth');
+    // Plazo Prestamo
+    Route::get('/configuracion/plazoprestamo', [App\Http\Controllers\PlazoPrestamoController::class, 'index'])->name('configuracion.plazoprestamo')->middleware('auth');
+    Route::post('/configuracion/plazoprestamo', [App\Http\Controllers\PlazoPrestamoController::class, 'store'])->name('configuracion.plazoprestamo.store')->middleware('auth');
+    Route::get('/configuracion/plazoprestamo/{id}/edit', [App\Http\Controllers\PlazoPrestamoController::class, 'edit'])->name('configuracion.plazoprestamo.edit')->middleware('auth');
+    Route::put('/configuracion/plazoprestamo/{id}', [App\Http\Controllers\PlazoPrestamoController::class, 'update'])->name('configuracion.plazoprestamo.update')->middleware('auth');
+    Route::delete('/configuracion/plazoprestamo/{id}', [App\Http\Controllers\PlazoPrestamoController::class, 'destroy'])->name('configuracion.plazoprestamo.destroy')->middleware('auth');
+    // Tipo Garantia
+    Route::get('/configuracion/tipogarantia', [App\Http\Controllers\TipoGarantiaController::class, 'index'])->name('configuracion.tipogarantia')->middleware('auth');
+    Route::post('/configuracion/tipogarantia', [App\Http\Controllers\TipoGarantiaController::class, 'store'])->name('configuracion.tipogarantia.store')->middleware('auth');
+    Route::get('/configuracion/tipogarantia/{id}/edit', [App\Http\Controllers\TipoGarantiaController::class, 'edit'])->name('configuracion.tipogarantia.edit')->middleware('auth');
+    Route::put('/configuracion/tipogarantia/{id}', [App\Http\Controllers\TipoGarantiaController::class, 'update'])->name('configuracion.tipogarantia.update')->middleware('auth');
+    Route::delete('/configuracion/tipogarantia/{id}', [App\Http\Controllers\TipoGarantiaController::class, 'destroy'])->name('configuracion.tipogarantia.destroy')->middleware('auth');
+
 
 });

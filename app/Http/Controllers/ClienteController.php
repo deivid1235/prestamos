@@ -22,7 +22,7 @@ class ClienteController extends Controller
      */
     public function index()
     {
-        $clientes = Cliente::with(['tipoDocumentos','genero','estadoCivil','tipoCliente','nivelRiesgo'])->paginate(6)->withQueryString();
+        $clientes = Cliente::with(['tipoDocumento','genero','estadoCivil','tipoCliente','nivelRiesgo'])->paginate(6)->withQueryString();
         $tipoDocumentos = TipoDocumento::where('estado', true)->get();
         $generos = Genero::where('estado', true)->get();
         $estadosCiviles = EstadoCivil::where('estado', true)->get();
