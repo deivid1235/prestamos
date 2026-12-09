@@ -39,7 +39,7 @@ class ConfiguracionSeeder extends Seeder
             );
         }
 
-        $tiposInteres = [ 'Interés fijo','Interés simple','Interés compuesto','Interés mensual','Interés diario',];
+        $tiposInteres = [ 'fijo','simple','compuesto','mensual','diario',];
         foreach ($tiposInteres as $tipoInteres) {
             DB::table('tipo_interes')->updateOrInsert(
                 ['nombre' => $tipoInteres],

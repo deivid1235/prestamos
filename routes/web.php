@@ -82,6 +82,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/configuracion/tipogarantia/{id}/edit', [App\Http\Controllers\TipoGarantiaController::class, 'edit'])->name('configuracion.tipogarantia.edit')->middleware('auth');
     Route::put('/configuracion/tipogarantia/{id}', [App\Http\Controllers\TipoGarantiaController::class, 'update'])->name('configuracion.tipogarantia.update')->middleware('auth');
     Route::delete('/configuracion/tipogarantia/{id}', [App\Http\Controllers\TipoGarantiaController::class, 'destroy'])->name('configuracion.tipogarantia.destroy')->middleware('auth');
-
+    // Prestamo
+    Route::get('/admin/prestamo', [App\Http\Controllers\PrestamoController::class, 'index'])->name('admin.prestamo')->middleware('auth');
+    Route::post('/admin/prestamo', [App\Http\Controllers\PrestamoController::class, 'store'])->name('admin.prestamo.store')->middleware('auth');
+    Route::get('/admin/prestamo/{id}/edit', [App\Http\Controllers\PrestamoController::class, 'edit'])->name('admin.prestamo.edit')->middleware('auth');
+    Route::put('/admin/prestamo/{id}', [App\Http\Controllers\PrestamoController::class, 'update'])->name('admin.prestamo.update')->middleware('auth');
+    Route::delete('/admin/prestamo/{id}', [App\Http\Controllers\PrestamoController::class, 'destroy'])->name('admin.prestamo.destroy')->middleware('auth');
 
 });

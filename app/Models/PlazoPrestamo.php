@@ -11,4 +11,9 @@ class PlazoPrestamo extends Model
         return $this->belongsTo(Unidad::class);
     }
 
+    public function prestamos()
+    {
+        return $this->hasMany(Prestamo::class);
+    }
+
 }

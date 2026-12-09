@@ -477,56 +477,93 @@
 
                             {{-- CLIENTES --}}
                             <li class="nav-parent {{ request()->routeIs('admin.cliente','admin.cliente.reporte') ? 'nav-expanded' : '' }}"
-                                    style="{{ request()->routeIs( 'admin.cliente','admin.cliente.reporte') ? 'display: block;' : '' }}">
-                                    <a class="nav-link" href="#">
-                                        <i class="fas fa-users"></i>
-                                        <span>Clientes</span>
-                                        <i class="fas fa-chevron-down chevron"></i>
-                                    </a>
-                                    <ul class="nav-children"
-                                        style="{{ request()->routeIs() ? 'display: block !important;' : '' }}">
+                                style="{{ request()->routeIs( 'admin.cliente','admin.cliente.reporte') ? 'display: block;' : '' }}">
+                                <a class="nav-link" href="#">
+                                    <i class="fas fa-users"></i>
+                                    <span>Clientes</span>
+                                    <i class="fas fa-chevron-down chevron"></i>
+                                </a>
+                                <ul class="nav-children"
+                                    style="{{ request()->routeIs() ? 'display: block !important;' : '' }}">
 
-                                        <li class="{{ request()->routeIs() ? 'nav-active' : '' }}">
-                                            <a class="nav-link" href="">
-                                                <i class="fas fa-list-ul"></i>
-                                                <span>Lista de Clientes</span>
-                                            </a>
-                                        </li>
-                                    </ul>
-                                    <ul class="nav-children"
-                                        style="{{ request()->routeIs('admin.cliente') ? 'display: block !important;' : '' }}">
-                                        <li class="{{ request()->routeIs('admin.cliente') ? 'nav-active' : '' }}">
-                                            <a class="nav-link" href="{{ route('admin.cliente') }}">
-                                                <i class="fas fa-user-plus"></i>
-                                                <span>Nuevo Cliente</span>
-                                            </a>
-                                        </li>
-                                    </ul>
-                                    <ul class="nav-children"
-                                        style="{{ request()->routeIs('admin.cliente.reporte') ? 'display: block !important;' : '' }}">
-                                        <li class="{{ request()->routeIs('admin.cliente.reporte') ? 'nav-active' : '' }}">
-                                            <a class="nav-link" href="{{ route('admin.cliente.reporte') }}">
-                                                <i class="fas fa-user-plus"></i>
-                                                <span>Reporte</span>
-                                            </a>
-                                        </li>
-                                    </ul>
-                                </li>
+                                    <li class="{{ request()->routeIs() ? 'nav-active' : '' }}">
+                                        <a class="nav-link" href="">
+                                            <i class="fas fa-list-ul"></i>
+                                            <span>Lista de Clientes</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                                <ul class="nav-children"
+                                    style="{{ request()->routeIs('admin.cliente') ? 'display: block !important;' : '' }}">
+                                    <li class="{{ request()->routeIs('admin.cliente') ? 'nav-active' : '' }}">
+                                        <a class="nav-link" href="{{ route('admin.cliente') }}">
+                                            <i class="fas fa-user-plus"></i>
+                                            <span>Nuevo Cliente</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                                <ul class="nav-children"
+                                    style="{{ request()->routeIs('admin.cliente.reporte') ? 'display: block !important;' : '' }}">
+                                    <li class="{{ request()->routeIs('admin.cliente.reporte') ? 'nav-active' : '' }}">
+                                        <a class="nav-link" href="{{ route('admin.cliente.reporte') }}">
+                                            <i class="fas fa-user-plus"></i>
+                                            <span>Reporte</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </li>
 
                             {{-- PRÉSTAMOS --}}
-                            <li class="nav-parent">
+                            <li class="nav-parent {{ request()->routeIs('admin.prestamo') ? 'nav-expanded' : '' }}"
+                                style="{{ request()->routeIs('admin.prestamo') ? 'display: block;' : '' }}">
                                 <a class="nav-link" href="#">
                                     <i class="fas fa-hand-holding-dollar"></i>
                                     <span>Préstamos</span>
                                     <i class="fas fa-chevron-down chevron"></i>
                                 </a>
-                                <ul class="nav-children">
-                                    <li><a class="nav-link" href="#"><i class="fas fa-file-invoice-dollar"></i> <span>Todos los Préstamos</span></a></li>
-                                    <li><a class="nav-link" href="#"><i class="fas fa-circle-plus"></i> <span>Nuevo Préstamo</span></a></li>
-                                    <li><a class="nav-link" href="#"><i class="fas fa-circle-check"></i> <span>Préstamos Activos</span></a></li>
-                                    <li><a class="nav-link" href="#"><i class="fas fa-circle-exclamation"></i> <span>Préstamos Vencidos</span></a></li>
+
+                                <ul class="nav-children"
+                                    style="{{ request()->routeIs('') ? 'display: block !important;' : '' }}">
+                                    <li class="{{ request()->routeIs('') ? 'nav-active' : '' }}">
+                                        <a class="nav-link" href="">
+                                            <i class="fas fa-file-invoice-dollar"></i>
+                                            <span>Todos los Préstamos</span>
+                                        </a>
+                                    </li>
                                 </ul>
+
+                                <ul class="nav-children"
+                                    style="{{ request()->routeIs('admin.prestamo') ? 'display: block !important;' : '' }}">
+                                    <li class="{{ request()->routeIs('admin.prestamo.create') ? 'nav-active' : '' }}">
+                                        <a class="nav-link" href="{{ route('admin.prestamo') }}">
+                                            <i class="fas fa-circle-plus"></i>
+                                            <span>Nuevo Préstamo</span>
+                                        </a>
+                                    </li>
+                                </ul>
+
+                                <ul class="nav-children"
+                                    style="{{ request()->routeIs('') ? 'display: block !important;' : '' }}">
+                                    <li class="{{ request()->routeIs('') ? 'nav-active' : '' }}">
+                                        <a class="nav-link" href="">
+                                            <i class="fas fa-circle-check"></i>
+                                            <span>Préstamos Activos</span>
+                                        </a>
+                                    </li>
+                                </ul>
+
+                                <ul class="nav-children"
+                                    style="{{ request()->routeIs('') ? 'display: block !important;' : '' }}">
+                                    <li class="{{ request()->routeIs('') ? 'nav-active' : '' }}">
+                                        <a class="nav-link" href="">
+                                            <i class="fas fa-circle-exclamation"></i>
+                                            <span>Préstamos Vencidos</span>
+                                        </a>
+                                    </li>
+                                </ul>
+
                             </li>
+
 
                             {{-- PAGOS --}}
                             <li class="nav-parent">

@@ -1,5 +1,6 @@
 //
 import './cliente';
+import './prestamo';
 
 
 document.addEventListener('DOMContentLoaded', function () {

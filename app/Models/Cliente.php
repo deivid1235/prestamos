@@ -30,5 +30,10 @@ class Cliente extends Model
     {
         return $this->belongsTo(NivelRiesgo::class, 'nivel_riesgo_id');
     }
+    
+    public function prestamos()
+    {
+        return $this->hasMany(Prestamo::class);
+    }
 
 }

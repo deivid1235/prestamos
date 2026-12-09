@@ -148,3 +148,65 @@ Table tipo_garantia {
   created_at timestamp
   updated_at timestamp
 }
+
+
+Table prestamos {
+  id bigint [pk, increment]
+  cliente_id bigint [not null, ref: > clientes.id]
+  estado_civil_id bigint [not null, ref: > estado_civil.id]
+  ocupacion varchar(100)
+  ingreso_mensual decimal(12,2)
+  lugar_trabajo varchar(150)
+  telefono varchar(20)
+  nombre_aval varchar(150)
+  monto decimal(12,2) [not null]
+  formato_pago varchar(50)
+  tipo_interes_id bigint [not null, ref: > tipo_interes.id]
+  tasa_interes decimal(8,2)
+  plazo_prestamo_id bigint [not null, ref: > plazo_prestamo.id]
+  proposito_prestamo varchar(255)
+  fecha_inicio date
+  fecha_primer_pago date
+  fecha_vencimiento date
+  tipo_garantia_id bigint [not null, ref: > tipo_garantia.id]
+  valor_estimado decimal(12,2)
+  nota text
+  foto_garantia varchar(255)
+  dni_foto varchar(255)
+  foto_vivienda varchar(255)
+  recibo_luz varchar(255)
+  foto_adicional varchar(255)
+  estado boolean [not null, default: true]
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table cuotas_prestamo {
+  id bigint [pk, increment]
+  prestamo_id bigint [not null, ref: > prestamos.id]
+  numero_cuota int [not null]
+  fecha_vencimiento date [not null]
+  monto_capital decimal(12,2) [not null]
+  monto_interes decimal(12,2) [not null]
+  monto_cuota decimal(12,2) [not null]
+  monto_pagado decimal(12,2) [not null, default: 0]
+  saldo_pendiente decimal(12,2) [not null]
+  fecha_pago date
+  estado varchar(20) [not null, default: 'pendiente']
+  observacion text
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table pagos_prestamo {
+  id bigint [pk, increment]
+  cuota_id bigint [not null, ref: > cuotas_prestamo.id]
+  monto_pagado decimal(12,2) [not null]
+  fecha_pago date [not null]
+  metodo_pago varchar(50)
+  numero_operacion varchar(100)
+  observacion text
+  created_at timestamp
+  updated_at timestamp
+}
+

@@ -10,4 +10,10 @@ class EstadoCivil extends Model
     {
         return $this->hasMany(Cliente::class);
     }
+    
+    public function prestamos()
+    {
+        return $this->hasMany(Prestamo::class);
+    }
+
 }
