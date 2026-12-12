@@ -516,7 +516,7 @@
                             </li>
 
                             {{-- PRÉSTAMOS --}}
-                            <li class="nav-parent {{ request()->routeIs('admin.prestamo','admin.prestamo.create') ? 'nav-expanded' : '' }}"
+                            <li class="nav-parent {{ request()->routeIs('admin.prestamo','admin.prestamo.create','admin.prestamo.reporte','admin.prestamo.cuota') ? 'nav-expanded' : '' }}"
                                 style="{{ request()->routeIs('admin.prestamo.index') ? 'display: block;' : '' }}">
                                 <a class="nav-link" href="#">
                                     <i class="fas fa-hand-holding-dollar"></i>
@@ -545,21 +545,21 @@
                                 </ul>
 
                                 <ul class="nav-children"
-                                    style="{{ request()->routeIs('') ? 'display: block !important;' : '' }}">
-                                    <li class="{{ request()->routeIs('') ? 'nav-active' : '' }}">
-                                        <a class="nav-link" href="">
+                                    style="{{ request()->routeIs('admin.prestamo.reporte') ? 'display: block !important;' : '' }}">
+                                    <li class="{{ request()->routeIs('admin.prestamo.reporte') ? 'nav-active' : '' }}">
+                                        <a class="nav-link" href="{{ route('admin.prestamo.reporte') }}">
                                             <i class="fas fa-circle-check"></i>
-                                            <span>Préstamos Activos</span>
+                                            <span>Reporte de Préstamos</span>
                                         </a>
                                     </li>
                                 </ul>
 
                                 <ul class="nav-children"
-                                    style="{{ request()->routeIs('') ? 'display: block !important;' : '' }}">
-                                    <li class="{{ request()->routeIs('') ? 'nav-active' : '' }}">
-                                        <a class="nav-link" href="">
+                                    style="{{ request()->routeIs('admin.cuota.reporte') ? 'display: block !important;' : '' }}">
+                                    <li class="{{ request()->routeIs('admin.cuota.reporte') ? 'nav-active' : '' }}">
+                                        <a class="nav-link" href="{{ route('admin.cuota.reporte') }}">
                                             <i class="fas fa-circle-exclamation"></i>
-                                            <span>Préstamos Vencidos</span>
+                                            <span>Reporte de Cuotas de Préstamos </span>
                                         </a>
                                     </li>
                                 </ul>

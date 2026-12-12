@@ -89,7 +89,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/admin/prestamo/{id}/edit', [App\Http\Controllers\PrestamoController::class, 'edit'])->name('admin.prestamo.edit')->middleware('auth');
     Route::put('/admin/prestamo/{id}', [App\Http\Controllers\PrestamoController::class, 'update'])->name('admin.prestamo.update')->middleware('auth');
     Route::delete('/admin/prestamo/{id}', [App\Http\Controllers\PrestamoController::class, 'destroy'])->name('admin.prestamo.destroy')->middleware('auth');
-    Route::post('/admin/prestamo/generarcuotas', [App\Http\Controllers\PrestamoController::class, 'generarCuotas'])->name('admin.prestamo.generarCuotas')->middleware('auth');
-
+    //ReportePrestamo
+    Route::get('/admin/prestamo/reporte', [App\Http\Controllers\ReportePrestamoController::class, 'index'])->name('admin.prestamo.reporte')->middleware('auth');
+    Route::get('/admin/prestamo/reporte/pdf/{prestamo}', [App\Http\Controllers\ReportePrestamoController::class, 'pdf'])->name('admin.prestamo.reporte.pdf')->middleware('auth');
+    //ReporteCuota
+    Route::get('/admin/cuota/reporte', [App\Http\Controllers\ReporteCuotaController::class, 'index'])->name('admin.cuota.reporte')->middleware('auth');
 
 });

@@ -1,20 +1,34 @@
+
 document.addEventListener('DOMContentLoaded', function () {
     const selectorBotones = '#btnGenerarCuotas, .btnGenerarCuotas';
     const formulariosRegistrados = new WeakSet();
-    function redondear(numero) {
-        return Math.round((numero + Number.EPSILON) * 100) / 100;
+
+    function aCentimos(numero) {
+        return Math.round((Number(numero) + Number.EPSILON) * 100);
     }
+
+    function deCentimos(numero) {
+        return Number((numero / 100).toFixed(2));
+    }
+
+    function redondear(numero) {
+        return deCentimos(aCentimos(numero));
+    }
+
     function formatearMonto(numero) {
         return Number(numero || 0).toLocaleString('es-PE', {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2
         });
     }
+
     function formatoMoneda(numero) {
         return 'S/ ' + formatearMonto(numero);
     }
+
     function mostrarAlerta(mensaje, tipo = 'error') {
         let alerta = document.getElementById('alertaError');
+
         if (!alerta) {
             alerta = document.createElement('div');
             alerta.id = 'alertaError';
@@ -22,21 +36,39 @@ document.addEventListener('DOMContentLoaded', function () {
                 'fixed top-4 left-1/2 -translate-x-1/2 z-[999999]';
             document.body.appendChild(alerta);
         }
+
         const configuracion = {
-            error: {sclase: 'bg-red-50 border-red-100 text-red-600',icono: 'fa-circle-exclamation',color: 'text-red-500'},
-            success: {clase: 'bg-emerald-50 border-emerald-100 text-emerald-600',icono: 'fa-circle-check',color: 'text-emerald-500'},
-            warning: {clase: 'bg-amber-50 border-amber-100 text-amber-700',icono: 'fa-triangle-exclamation',color: 'text-amber-500'}
+            error: {
+                clase: 'bg-red-50 border-red-100 text-red-600',
+                icono: 'fa-circle-exclamation',
+                color: 'text-red-500'
+            },
+            success: {
+                clase: 'bg-emerald-50 border-emerald-100 text-emerald-600',
+                icono: 'fa-circle-check',
+                color: 'text-emerald-500'
+            },
+            warning: {
+                clase: 'bg-amber-50 border-amber-100 text-amber-700',
+                icono: 'fa-triangle-exclamation',
+                color: 'text-amber-500'
+            }
         };
+
         const estilo = configuracion[tipo] || configuracion.error;
+
         alerta.innerHTML = `
             <div class="flex items-center gap-2 border text-sm font-medium
-                        px-5 py-3 rounded-lg shadow-lg ${estilo.clase}">
+                px-5 py-3 rounded-lg shadow-lg ${estilo.clase}">
                 <i class="fa-solid ${estilo.icono} ${estilo.color}"></i>
                 <span></span>
             </div>
         `;
+
         alerta.querySelector('span').textContent = mensaje;
+
         clearTimeout(alerta.timeout);
+
         alerta.timeout = setTimeout(function () {
             alerta.remove();
         }, 3500);
@@ -47,45 +79,60 @@ document.addEventListener('DOMContentLoaded', function () {
         const formulario = boton.closest('form');
         const modal = boton.closest('[id^="modalEditarPrestamo"]');
         const contexto = formulario || modal || document;
+
         function buscar(campo) {
             return contexto.querySelector(`[name="${campo}"]`);
         }
+
         const monto = buscar('monto');
         const tasa = buscar('tasa_interes');
         const formato = buscar('formato_pago');
         const fecha = buscar('fecha_primer_pago');
         const plazo = buscar('plazo_prestamo_id');
+
         let inputCuotas = contexto.querySelector(
             '[name="cuotas_json"], #cuotas_json'
         );
+
         if (!inputCuotas && !prestamoId) {
             inputCuotas = document.getElementById('cuotas_json');
         }
+
         let tbody;
         let contenedor;
         let mensaje;
+
         if (prestamoId) {
-            tbody = document.getElementById(
-                'tbodyCuotas' + prestamoId
-            );
-            contenedor = document.getElementById(
-                'contenedorCuotas' + prestamoId
-            );
-            mensaje = document.getElementById(
-                'mensajeSinCuotas' + prestamoId
-            );
+            tbody = document.getElementById('tbodyCuotas' + prestamoId);
+            contenedor = document.getElementById('contenedorCuotas' + prestamoId);
+            mensaje = document.getElementById('mensajeSinCuotas' + prestamoId);
         } else {
             tbody = document.getElementById('tbodyCuotas');
             contenedor = document.getElementById('contenedorCuotas');
             mensaje = document.getElementById('mensajeSinCuotas');
         }
-        return { prestamoId,formulario,contexto,monto,tasa, formato,fecha,plazo,inputCuotas,tbody,contenedor,mensaje};
+
+        return {
+            prestamoId,
+            formulario,
+            contexto,
+            monto,
+            tasa,
+            formato,
+            fecha,
+            plazo,
+            inputCuotas,
+            tbody,
+            contenedor,
+            mensaje
+        };
     }
 
     function formatearFecha(fecha) {
         const anio = fecha.getFullYear();
         const mes = String(fecha.getMonth() + 1).padStart(2, '0');
         const dia = String(fecha.getDate()).padStart(2, '0');
+
         return `${anio}-${mes}-${dia}`;
     }
 
@@ -98,68 +145,92 @@ document.addEventListener('DOMContentLoaded', function () {
             fecha.setDate(fecha.getDate() + 15);
         } else {
             const diaOriginal = fecha.getDate();
+
             fecha.setDate(1);
             fecha.setMonth(fecha.getMonth() + 1);
+
             const ultimoDia = new Date(
                 fecha.getFullYear(),
                 fecha.getMonth() + 1,
                 0
             ).getDate();
+
             fecha.setDate(Math.min(diaOriginal, ultimoDia));
         }
     }
 
     function generarCuotasJS(boton) {
         const elementos = obtenerElementos(boton);
-        const { prestamoId,monto,tasa,formato,fecha,plazo,inputCuotas, tbody} = elementos;
+
+        const {
+            prestamoId,
+            monto,
+            tasa,
+            formato,
+            fecha,
+            plazo,
+            inputCuotas
+        } = elementos;
+
         if (inputCuotas) {
             inputCuotas.value = '';
         }
+
         if (!monto || !tasa || !formato || !fecha || !plazo) {
-            mostrarAlerta(
-                'No se encontraron todos los campos del préstamo.'
-            );
+            mostrarAlerta('No se encontraron todos los campos del préstamo.');
             return false;
         }
-        const capitalInicial = parseFloat(monto.value);
-        const tasaPorcentaje = parseFloat(tasa.value);
+
+        const capitalInicial = Number(monto.value);
+        const tasaPorcentaje = Number(tasa.value);
         const formatoPago = formato.value.trim().toLowerCase();
         const fechaInput = fecha.value;
+
         if (!Number.isFinite(capitalInicial) || capitalInicial <= 0) {
             mostrarAlerta('Ingresa un monto válido.');
             return false;
         }
+
         if (!Number.isFinite(tasaPorcentaje) || tasaPorcentaje < 0) {
             mostrarAlerta('Ingresa una tasa de interés válida.');
             return false;
         }
+
         if (!formatoPago) {
             mostrarAlerta('Selecciona el formato de pago.');
             return false;
         }
+
         if (!fechaInput) {
             mostrarAlerta('Selecciona la fecha del primer pago.');
             return false;
         }
+
         if (!plazo.value) {
             mostrarAlerta('Selecciona el plazo del préstamo.');
             return false;
         }
+
         const opcion = plazo.options[plazo.selectedIndex];
-        const cantidadCuotas = parseInt(opcion.dataset.cantidad,10);
+        const cantidadCuotas = parseInt(opcion.dataset.cantidad, 10);
+
         if (!Number.isInteger(cantidadCuotas) || cantidadCuotas <= 0) {
             mostrarAlerta(
                 'El plazo seleccionado no tiene una cantidad de cuotas válida.'
             );
             return false;
         }
+
         const partesFecha = fechaInput.split('-').map(Number);
+
         if (partesFecha.length !== 3) {
             mostrarAlerta('La fecha del primer pago no es válida.');
             return false;
         }
+
         const [anio, mes, dia] = partesFecha;
         const fechaActual = new Date(anio, mes - 1, dia);
+
         if (
             fechaActual.getFullYear() !== anio ||
             fechaActual.getMonth() !== mes - 1 ||
@@ -168,41 +239,60 @@ document.addEventListener('DOMContentLoaded', function () {
             mostrarAlerta('La fecha del primer pago no es válida.');
             return false;
         }
+
+        const capitalInicialCentimos = aCentimos(capitalInicial);
         const tasaPeriodo = tasaPorcentaje / 100;
-        let cuotaFija;
+
+        let cuotaFijaCentimos;
+
         if (tasaPeriodo > 0) {
-            const factor = Math.pow(
-                1 + tasaPeriodo,
-                cantidadCuotas
-            );
-            cuotaFija = capitalInicial * (
+            const factor = Math.pow(1 + tasaPeriodo, cantidadCuotas);
+
+            const cuotaFija = capitalInicial * (
                 tasaPeriodo * factor
             ) / (
                 factor - 1
             );
-        } else {
-            cuotaFija = capitalInicial / cantidadCuotas;
-        }
-        cuotaFija = redondear(cuotaFija);
 
-        let saldo = redondear(capitalInicial);
+            cuotaFijaCentimos = aCentimos(cuotaFija);
+        } else {
+            cuotaFijaCentimos = Math.round(
+                capitalInicialCentimos / cantidadCuotas
+            );
+        }
+
+        let saldoCentimos = capitalInicialCentimos;
         const cuotas = [];
+
         for (let i = 1; i <= cantidadCuotas; i++) {
-            const saldoAnterior = saldo;
-            const interes = redondear(
-                saldoAnterior * tasaPeriodo
+            const saldoAnteriorCentimos = saldoCentimos;
+
+            const interesCentimos = Math.round(
+                saldoAnteriorCentimos * tasaPeriodo
             );
-            let capital = redondear(
-                cuotaFija - interes
-            );
+
+            let capitalCentimos = cuotaFijaCentimos - interesCentimos;
+
             if (i === cantidadCuotas) {
-                capital = saldoAnterior;
+                capitalCentimos = saldoAnteriorCentimos;
             }
-            capital = Math.min(Math.max(capital, 0),saldoAnterior);
-            const montoCapital = redondear(capital);
-            const montoInteres = redondear(interes);
-            const montoCuota = redondear(montoCapital + montoInteres);
-            const saldoPendiente = redondear(Math.max(0, saldoAnterior - montoCapital));
+
+            capitalCentimos = Math.min(
+                Math.max(capitalCentimos, 0),
+                saldoAnteriorCentimos
+            );
+
+            saldoCentimos = Math.max(
+                0,
+                saldoAnteriorCentimos - capitalCentimos
+            );
+
+            const montoCapital = deCentimos(capitalCentimos);
+            const montoInteres = deCentimos(interesCentimos);
+            const montoCuota = deCentimos(
+                capitalCentimos + interesCentimos
+            );
+
             cuotas.push({
                 numero_cuota: i,
                 fecha_vencimiento: formatearFecha(fechaActual),
@@ -210,59 +300,107 @@ document.addEventListener('DOMContentLoaded', function () {
                 monto_interes: montoInteres,
                 monto_cuota: montoCuota,
                 monto_pagado: 0,
-                saldo_pendiente: saldoPendiente,
+                saldo_pendiente: deCentimos(saldoCentimos),
                 fecha_pago: null,
                 estado: 'pendiente',
                 observacion: null
             });
-            saldo = saldoPendiente;
+
             incrementarFecha(fechaActual, formatoPago);
         }
-        if (cuotas.length !== cantidadCuotas) {
-            mostrarAlerta('No se pudieron generar todas las cuotas.');
+
+        const capitalTotalCentimos = cuotas.reduce(
+            (total, cuota) => total + aCentimos(cuota.monto_capital),
+            0
+        );
+
+        if (
+            cuotas.length !== cantidadCuotas ||
+            capitalTotalCentimos !== capitalInicialCentimos ||
+            saldoCentimos !== 0
+        ) {
+            mostrarAlerta(
+                'El cronograma no coincide con el nuevo monto del préstamo.'
+            );
             return false;
         }
 
-        if (saldo !== 0) {
-            mostrarAlerta('El cronograma presenta un saldo pendiente.');
-            console.error('Saldo final:', saldo);
-            return false;
+        let capitalAcumuladoCentimos = 0;
+
+        for (let i = 0; i < cuotas.length; i++) {
+            capitalAcumuladoCentimos += aCentimos(
+                cuotas[i].monto_capital
+            );
+
+            const saldoEsperadoCentimos = Math.max(
+                0,
+                capitalInicialCentimos - capitalAcumuladoCentimos
+            );
+
+            if (
+                aCentimos(cuotas[i].saldo_pendiente) !== saldoEsperadoCentimos
+            ) {
+                mostrarAlerta(
+                    `El saldo pendiente de la cuota ${i + 1} es incorrecto.`
+                );
+                return false;
+            }
         }
+
         if (!mostrarCuotas(cuotas, elementos)) {
             return false;
         }
+
         if (inputCuotas) {
             inputCuotas.value = JSON.stringify(cuotas);
+        } else {
+            mostrarAlerta('No se encontró el campo cuotas_json.');
+            return false;
         }
-        console.log( 'Préstamo:', prestamoId || 'Nuevo');
+
+        console.log('Préstamo:', prestamoId || 'Nuevo');
         console.log('Cuotas generadas:', cuotas);
-        console.log('Saldo final:', saldo);
-        console.log('JSON enviado:', JSON.stringify(cuotas));
-        mostrarAlerta(`Se generaron correctamente las ${cuotas.length} cuotas.`,'success');
+        console.log('Capital total:', deCentimos(capitalTotalCentimos));
+        console.log('Saldo final:', deCentimos(saldoCentimos));
+        console.log('JSON enviado:', inputCuotas.value);
+
+        mostrarAlerta(
+            `Se generaron correctamente las ${cuotas.length} cuotas.`,
+            'success'
+        );
+
         return true;
     }
 
     function mostrarCuotas(cuotas, elementos) {
-        const {tbody,contenedor,mensaje} = elementos;
+        const { tbody, contenedor, mensaje } = elementos;
+
         if (!tbody) {
             console.error('No se encontró el tbody del cronograma.');
             mostrarAlerta('No se encontró la tabla de cuotas.');
             return false;
         }
+
         tbody.replaceChildren();
-        let totalCapital = 0;
-        let totalInteres = 0;
-        let totalCuotas = 0;
+
+        let totalCapitalCentimos = 0;
+        let totalInteresCentimos = 0;
+        let totalCuotasCentimos = 0;
+
         cuotas.forEach(function (cuota) {
-            totalCapital += cuota.monto_capital;
-            totalInteres += cuota.monto_interes;
-            totalCuotas += cuota.monto_cuota;
+            totalCapitalCentimos += aCentimos(cuota.monto_capital);
+            totalInteresCentimos += aCentimos(cuota.monto_interes);
+            totalCuotasCentimos += aCentimos(cuota.monto_cuota);
+
             const fila = document.createElement('tr');
-            fila.className ='hover:bg-indigo-50/50 transition-colors';
+
+            fila.className = 'hover:bg-indigo-50/50 transition-colors';
+
             const fecha = cuota.fecha_vencimiento
                 .split('-')
                 .reverse()
                 .join('/');
+
             fila.innerHTML = `
                 <td class="px-4 py-3 text-center font-semibold text-slate-700">
                     ${cuota.numero_cuota}
@@ -294,132 +432,219 @@ document.addEventListener('DOMContentLoaded', function () {
                     </span>
                 </td>
             `;
-            tbody.appendChild(fila);
 
+            tbody.appendChild(fila);
         });
-        actualizarTotales(elementos.prestamoId,totalCapital,totalInteres, totalCuotas,cuotas.length);
+
+        actualizarTotales(
+            elementos.prestamoId,
+            deCentimos(totalCapitalCentimos),
+            deCentimos(totalInteresCentimos),
+            deCentimos(totalCuotasCentimos),
+            cuotas.length
+        );
+
         if (mensaje) {
             mensaje.classList.add('hidden');
         }
+
         if (contenedor) {
             contenedor.classList.remove('hidden');
         }
+
         return true;
     }
-    function actualizarTotales(prestamoId,capital,interes,total,cantidad
-    ) {
+
+    function actualizarTotales(prestamoId, capital, interes, total, cantidad) {
         const sufijo = prestamoId || '';
+
         function actualizar(id, valor) {
             const elemento = document.getElementById(id + sufijo);
+
             if (elemento) {
                 elemento.textContent = valor;
             }
         }
-        actualizar('cantidadCuotas',cantidad + ' cuotas');
-        actualizar('totalCapital',formatoMoneda(capital));
-        actualizar('totalInteres',formatoMoneda(interes));
-        actualizar('totalCuotas',formatoMoneda(total));
-        actualizar('footerCapital',formatoMoneda(capital));
-        actualizar('footerInteres',formatoMoneda(interes));
-        actualizar('footerCuotas',formatoMoneda(total));
+
+        actualizar('cantidadCuotas', cantidad + ' cuotas');
+        actualizar('totalCapital', formatoMoneda(capital));
+        actualizar('totalInteres', formatoMoneda(interes));
+        actualizar('totalCuotas', formatoMoneda(total));
+        actualizar('footerCapital', formatoMoneda(capital));
+        actualizar('footerInteres', formatoMoneda(interes));
+        actualizar('footerCuotas', formatoMoneda(total));
     }
 
     function calcularTotales(prestamoId) {
-        const tbody = document.getElementById(
-            'tbodyCuotas' + prestamoId
-        );
+        const tbody = document.getElementById('tbodyCuotas' + prestamoId);
+
         if (!tbody) return;
+
         const filas = tbody.querySelectorAll('tr');
-        let capital = 0;
-        let interes = 0;
-        let total = 0;
+
+        let capitalCentimos = 0;
+        let interesCentimos = 0;
+        let totalCentimos = 0;
         let cantidad = 0;
+
         filas.forEach(function (fila) {
             const celdas = fila.querySelectorAll('td');
+
             if (celdas.length !== 8) return;
+
             function obtenerImporte(indice) {
-                return parseFloat(
-                    celdas[indice].textContent
-                        .replace('S/', '')
-                        .replace(/,/g, '')
-                        .trim()
-                ) || 0;
+                const texto = celdas[indice].textContent
+                    .replace('S/', '')
+                    .replace(/,/g, '')
+                    .trim();
+
+                return aCentimos(parseFloat(texto) || 0);
             }
-            capital += obtenerImporte(2);
-            interes += obtenerImporte(3);
-            total += obtenerImporte(4);
+
+            capitalCentimos += obtenerImporte(2);
+            interesCentimos += obtenerImporte(3);
+            totalCentimos += obtenerImporte(4);
             cantidad++;
         });
-        actualizarTotales(prestamoId,capital,interes,total,cantidad);
-    }
-    document.querySelectorAll(
-        '[id^="tbodyCuotas"]'
-    ).forEach(function (tbody) {
-        const prestamoId = tbody.id.replace(
-            'tbodyCuotas',
-            ''
+
+        actualizarTotales(
+            prestamoId,
+            deCentimos(capitalCentimos),
+            deCentimos(interesCentimos),
+            deCentimos(totalCentimos),
+            cantidad
         );
+    }
+
+    document.querySelectorAll('[id^="tbodyCuotas"]').forEach(function (tbody) {
+        const prestamoId = tbody.id.replace('tbodyCuotas', '');
         calcularTotales(prestamoId);
     });
 
     document.addEventListener('click', function (event) {
         const boton = event.target.closest(selectorBotones);
+
         if (!boton) return;
+
         event.preventDefault();
         generarCuotasJS(boton);
     });
 
     document.querySelectorAll('form').forEach(function (formulario) {
-        const tieneGenerador = formulario.querySelector(
-            selectorBotones
-        );
+        const tieneGenerador = formulario.querySelector(selectorBotones);
+
         const input = formulario.querySelector(
             '[name="cuotas_json"], #cuotas_json'
         );
+
         if (!tieneGenerador && !input) return;
         if (formulariosRegistrados.has(formulario)) return;
+
         formulariosRegistrados.add(formulario);
+
         formulario.addEventListener('submit', function (event) {
             if (!input) {
-                if (tieneGenerador && !tieneGenerador.dataset.prestamoId) {
-                    event.preventDefault();
-                    mostrarAlerta('No se encontró el campo cuotas_json.');
-                }
+                event.preventDefault();
+                mostrarAlerta('No se encontró el campo cuotas_json.');
                 return;
             }
+
             const valor = input.value.trim();
+
             if (!valor) {
                 event.preventDefault();
                 mostrarAlerta('Primero debes generar las cuotas del préstamo.');
                 return;
             }
+
             try {
                 const cuotas = JSON.parse(valor);
+
                 if (!Array.isArray(cuotas) || cuotas.length === 0) {
                     event.preventDefault();
                     mostrarAlerta('Debes generar las cuotas del préstamo.');
                     return;
                 }
-                const cuotasValidas = cuotas.every(function (cuota) {
+
+                const cuotasValidas = cuotas.every(function (cuota, index) {
                     return (
-                        Number.isInteger(Number(cuota.numero_cuota)) &&
+                        Number(cuota.numero_cuota) === index + 1 &&
                         Number.isFinite(Number(cuota.monto_capital)) &&
                         Number.isFinite(Number(cuota.monto_interes)) &&
                         Number.isFinite(Number(cuota.monto_cuota)) &&
                         Number.isFinite(Number(cuota.saldo_pendiente)) &&
-                        Boolean(cuota.fecha_vencimiento)
+                        Boolean(cuota.fecha_vencimiento) &&
+                        aCentimos(cuota.monto_capital) >= 0 &&
+                        aCentimos(cuota.monto_interes) >= 0 &&
+                        aCentimos(cuota.monto_cuota) ===
+                            aCentimos(cuota.monto_capital) +
+                            aCentimos(cuota.monto_interes)
                     );
                 });
+
                 if (!cuotasValidas) {
                     event.preventDefault();
                     mostrarAlerta('Una o más cuotas tienen datos incorrectos.');
                     return;
                 }
+
+                const montoPrestamo = formulario.querySelector('[name="monto"]');
+
+                if (montoPrestamo) {
+                    const capitalTotal = cuotas.reduce(
+                        (total, cuota) =>
+                            total + aCentimos(cuota.monto_capital),
+                        0
+                    );
+
+                    if (capitalTotal !== aCentimos(montoPrestamo.value)) {
+                        event.preventDefault();
+                        mostrarAlerta(
+                            'El capital de las cuotas no coincide con el nuevo monto del préstamo.'
+                        );
+                        return;
+                    }
+                }
+
+                let capitalAcumulado = 0;
+
+                for (let i = 0; i < cuotas.length; i++) {
+                    capitalAcumulado += aCentimos(
+                        cuotas[i].monto_capital
+                    );
+
+                    const saldoEsperado = Math.max(
+                        0,
+                        aCentimos(montoPrestamo ? montoPrestamo.value : 0) -
+                        capitalAcumulado
+                    );
+
+                    if (
+                        montoPrestamo &&
+                        aCentimos(cuotas[i].saldo_pendiente) !== saldoEsperado
+                    ) {
+                        event.preventDefault();
+                        mostrarAlerta(
+                            `El saldo pendiente de la cuota ${i + 1} es incorrecto.`
+                        );
+                        return;
+                    }
+                }
+
+                if (
+                    cuotas[cuotas.length - 1].saldo_pendiente !== 0
+                ) {
+                    event.preventDefault();
+                    mostrarAlerta('La última cuota debe dejar el saldo en cero.');
+                }
+
             } catch (error) {
                 event.preventDefault();
+
                 mostrarAlerta(
                     'El cronograma de cuotas no tiene un formato válido.'
                 );
+
                 console.error(error);
             }
         });
@@ -429,21 +654,25 @@ document.addEventListener('DOMContentLoaded', function () {
         if (boton instanceof HTMLElement) {
             return generarCuotasJS(boton);
         }
+
         if (typeof boton === 'string') {
             const botonEditar = document.querySelector(
                 `.btnGenerarCuotas[data-prestamo-id="${boton}"]`
             );
+
             if (botonEditar) {
                 return generarCuotasJS(botonEditar);
             }
         }
-        const botonNuevo = document.getElementById(
-            'btnGenerarCuotas'
-        );
+
+        const botonNuevo = document.getElementById('btnGenerarCuotas');
+
         if (botonNuevo) {
             return generarCuotasJS(botonNuevo);
         }
+
         return false;
     };
+
     console.log('Sistema de cuotas inicializado correctamente.');
 });

@@ -6,9 +6,7 @@ use App\Models\EstadoCivil;
 use App\Models\PlazoPrestamo;
 use App\Models\Prestamo;
 use App\Models\TipoGarantia;
-use App\Models\CuotaPrestamo;
 use App\Models\TipoInteres;
-use Carbon\Carbon;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -21,11 +19,7 @@ class PrestamoController extends Controller
      */
     public function index()
     {
-        $prestamos = Prestamo::with([
-        'cliente',
-        'plazoPrestamo',
-        'cuotas'
-    ])->latest()->paginate(10);
+        $prestamos = Prestamo::with(['cliente','plazoPrestamo','cuotas'])->latest()->paginate(10);
         $clientes = Cliente::where('estado', 1)->orderBy('nombre')->get();
         $estadosCiviles = EstadoCivil::orderBy('nombre')->get();
         $tiposInteres = TipoInteres::where('estado', 1)->orderBy('nombre')->get();
@@ -317,7 +311,7 @@ class PrestamoController extends Controller
      */
     public function show(Prestamo $prestamo)
     {
-        //
+       
     }
 
     /**
@@ -333,387 +327,280 @@ class PrestamoController extends Controller
      */
 
 
-
-
-public function update(Request $request, string $id)
-{
-    $prestamo = Prestamo::findOrFail($id);
-
-    // ==========================================
-    // 1. UNIFICAR EL NOMBRE DEL JSON DE CUOTAS
-    // ==========================================
-
-    // Tu JavaScript puede trabajar con cuotas_json,
-    // pero el controlador utilizará siempre cuotas.
-    if (!$request->filled('cuotas') && $request->filled('cuotas_json')) {
-        $request->merge([
-            'cuotas' => $request->input('cuotas_json')
+    public function update(Request $request, string $id)
+    {
+        $prestamo = Prestamo::findOrFail($id);
+        if (!$request->filled('cuotas') && $request->filled('cuotas_json')) {
+            $request->merge(['cuotas' => $request->input('cuotas_json')]);
+        }
+        $validated = $request->validate([
+            'cliente_id' => 'required|exists:clientes,id',
+            'estado_civil_id' => 'required|exists:estado_civils,id',
+            'ocupacion' => 'nullable|string|max:100',
+            'ingreso_mensual' => 'nullable|numeric|min:0',
+            'lugar_trabajo' => 'nullable|string|max:150',
+            'telefono' => 'nullable|string|max:20',
+            'nombre_aval' => 'nullable|string|max:150',
+            'monto' => 'required|numeric|min:0.01',
+            'formato_pago' => 'required|string|max:50',
+            'tipo_interes_id' => 'required|exists:tipo_interes,id',
+            'tasa_interes' => 'required|numeric|min:0',
+            'plazo_prestamo_id' => 'required|exists:plazo_prestamos,id',
+            'proposito_prestamo' => 'nullable|string|max:255',
+            'fecha_inicio' => 'required|date',
+            'fecha_primer_pago' => 'required|date|after_or_equal:fecha_inicio',
+            'tipo_garantia_id' => 'nullable|exists:tipo_garantias,id',
+            'valor_estimado' => 'nullable|numeric|min:0',
+            'nota' => 'nullable|string',
+            'estado' => 'required|string|max:50',
+            'cuotas' => 'nullable|json',
+            'foto_garantia' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
+            'dni_foto' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
+            'foto_vivienda' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
+            'recibo_luz' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
+            'foto_adicional' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
         ]);
-    }
 
-    // ==========================================
-    // 2. VALIDAR DATOS DEL PRÉSTAMO
-    // ==========================================
-
-    $validated = $request->validate([
-        'cliente_id' => 'required|exists:clientes,id',
-        'estado_civil_id' => 'required|exists:estado_civils,id',
-        'ocupacion' => 'nullable|string|max:100',
-        'ingreso_mensual' => 'nullable|numeric|min:0',
-        'lugar_trabajo' => 'nullable|string|max:150',
-        'telefono' => 'nullable|string|max:20',
-        'nombre_aval' => 'nullable|string|max:150',
-
-        'monto' => 'required|numeric|min:0.01',
-        'formato_pago' => 'required|string|max:50',
-        'tipo_interes_id' => 'required|exists:tipo_interes,id',
-        'tasa_interes' => 'required|numeric|min:0',
-        'plazo_prestamo_id' => 'required|exists:plazo_prestamos,id',
-
-        'proposito_prestamo' => 'nullable|string|max:255',
-        'fecha_inicio' => 'required|date',
-        'fecha_primer_pago' => 'required|date|after_or_equal:fecha_inicio',
-
-        'tipo_garantia_id' => 'nullable|exists:tipo_garantias,id',
-        'valor_estimado' => 'nullable|numeric|min:0',
-        'nota' => 'nullable|string',
-        'estado' => 'required|string|max:50',
-
-        'cuotas' => 'nullable|json',
-
-        'foto_garantia' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
-        'dni_foto' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
-        'foto_vivienda' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
-        'recibo_luz' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
-        'foto_adicional' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
-    ]);
-
-    // ==========================================
-    // 3. DETECTAR CAMBIOS EN LAS CONDICIONES
-    // FINANCIERAS DEL PRÉSTAMO
-    // ==========================================
-
-    $fechaInicioAnterior = $prestamo->fecha_inicio
-        ? \Carbon\Carbon::parse($prestamo->fecha_inicio)->format('Y-m-d')
-        : null;
-
-    $fechaPrimerPagoAnterior = $prestamo->fecha_primer_pago
-        ? \Carbon\Carbon::parse($prestamo->fecha_primer_pago)->format('Y-m-d')
-        : null;
-
-    $modificaCondicionesFinancieras =
-        round((float) $validated['monto'], 2) !==
-        round((float) $prestamo->monto, 2)
-
-        || $validated['formato_pago'] !== $prestamo->formato_pago
-
-        || (int) $validated['tipo_interes_id'] !==
-        (int) $prestamo->tipo_interes_id
-
-        || round((float) $validated['tasa_interes'], 6) !==
-        round((float) $prestamo->tasa_interes, 6)
-
-        || (int) $validated['plazo_prestamo_id'] !==
-        (int) $prestamo->plazo_prestamo_id
-
-        || $validated['fecha_inicio'] !== $fechaInicioAnterior
-
-        || $validated['fecha_primer_pago'] !== $fechaPrimerPagoAnterior;
-
-    // ==========================================
-    // 4. PREPARAR Y VALIDAR EL NUEVO CRONOGRAMA
-    // ==========================================
-
-    $cuotasValidadas = [];
-
-    if ($modificaCondicionesFinancieras) {
-
-        $cuotas = json_decode($validated['cuotas'] ?? '', true);
-
-        if (!is_array($cuotas) || empty($cuotas) || !array_is_list($cuotas)) {
-            return back()->withErrors([
-                'cuotas' => 'Has modificado las condiciones del préstamo. Debes generar nuevamente las cuotas.'
-            ])->withInput();
-        }
-
-        $plazo = \App\Models\PlazoPrestamo::findOrFail(
-            $validated['plazo_prestamo_id']
-        );
-
-        if (count($cuotas) !== (int) $plazo->cantidad) {
-            return back()->withErrors([
-                'cuotas' => 'La cantidad de cuotas no coincide con el plazo seleccionado.'
-            ])->withInput();
-        }
-
-        $capitalAcumulado = 0;
-
-        foreach ($cuotas as $index => $cuota) {
-
-            $cuotaValidada = Validator::make($cuota, [
-                'numero_cuota' => 'required|integer|min:1',
-                'fecha_vencimiento' => 'required|date',
-                'monto_capital' => 'required|numeric|min:0',
-                'monto_interes' => 'required|numeric|min:0',
-                'monto_cuota' => 'required|numeric|min:0',
-                'monto_pagado' => 'required|numeric|min:0',
-                'saldo_pendiente' => 'required|numeric|min:0',
-                'fecha_pago' => 'nullable|date',
-                'estado' => 'required|in:pendiente,parcial,pagado,vencido',
-                'observacion' => 'nullable|string|max:1000',
-            ])->validate();
-
-            if ((int) $cuotaValidada['numero_cuota'] !== $index + 1) {
-                return back()->withErrors([
-                    'cuotas' => 'La numeración de las cuotas no es válida.'
-                ])->withInput();
-            }
-
-            $capital = round((float) $cuotaValidada['monto_capital'], 2);
-            $interes = round((float) $cuotaValidada['monto_interes'], 2);
-            $total = round((float) $cuotaValidada['monto_cuota'], 2);
-            $pagado = round((float) $cuotaValidada['monto_pagado'], 2);
-
-            if (abs($total - ($capital + $interes)) > 0.01) {
-                return back()->withErrors([
-                    'cuotas' => 'El total de una cuota no coincide con su capital e interés.'
-                ])->withInput();
-            }
-
-            if ($pagado > $total + 0.01) {
-                return back()->withErrors([
-                    'cuotas' => 'El monto pagado no puede superar el total de la cuota.'
-                ])->withInput();
-            }
-
-            // El nuevo cronograma debe empezar sin pagos.
-            if ($pagado > 0 || !empty($cuotaValidada['fecha_pago'])) {
-                return back()->withErrors([
-                    'cuotas' => 'El nuevo cronograma debe generarse sin pagos anteriores.'
-                ])->withInput();
-            }
-
-            $cuotaValidada['monto_capital'] = $capital;
-            $cuotaValidada['monto_interes'] = $interes;
-            $cuotaValidada['monto_cuota'] = $total;
-            $cuotaValidada['monto_pagado'] = 0;
-            $cuotaValidada['fecha_pago'] = null;
-            $cuotaValidada['estado'] = 'pendiente';
-
-            $capitalAcumulado += (int) round($capital * 100);
-
-            $cuotasValidadas[] = $cuotaValidada;
-        }
-
-        // ==========================================
-        // 5. VALIDAR EL CAPITAL TOTAL
-        // ==========================================
-
-        $montoPrestamoCentimos = (int) round(
-            (float) $validated['monto'] * 100
-        );
-
-        if ($capitalAcumulado !== $montoPrestamoCentimos) {
-            return back()->withErrors([
-                'cuotas' =>
-                    'El capital de las cuotas (S/ ' .
-                    number_format($capitalAcumulado / 100, 2) .
-                    ') no coincide con el préstamo (S/ ' .
-                    number_format($montoPrestamoCentimos / 100, 2) .
-                    '). Genera nuevamente las cuotas.'
-            ])->withInput();
-        }
-
-        // ==========================================
-        // 6. PROTEGER CUOTAS CON PAGOS REGISTRADOS
-        // ==========================================
-
-        $tienePagos = $prestamo->cuotas()
-            ->where(function ($query) {
-                $query->where('monto_pagado', '>', 0)
-                    ->orWhereIn('estado', ['parcial', 'pagado']);
-            })
-            ->exists();
-
-        if ($tienePagos) {
-            return back()->withErrors([
-                'cuotas' => 'No puedes reemplazar el cronograma porque existen cuotas con pagos registrados. Debes realizar una reestructuración del préstamo.'
-            ])->withInput();
-        }
-    }
-
-    // ==========================================
-    // 7. CONFIGURAR DOCUMENTOS
-    // ==========================================
-
-    $documentos = [
-        'foto_garantia',
-        'dni_foto',
-        'foto_vivienda',
-        'recibo_luz',
-        'foto_adicional',
-    ];
-
-    $archivosNuevos = [];
-    $archivosAnteriores = [];
-
-    DB::beginTransaction();
-
-    try {
-
-        // ==========================================
-        // 8. GUARDAR DOCUMENTOS
-        // ==========================================
-
-        foreach ($documentos as $documento) {
-
-            if ($request->hasFile($documento)) {
-
-                $archivo = $request->file($documento);
-
-                $nombreArchivo = $documento . '_' .
-                    uniqid() . '.' .
-                    $archivo->getClientOriginalExtension();
-
-                $ruta = $archivo->storeAs(
-                    'prestamos',
-                    $nombreArchivo,
-                    'public'
-                );
-
-                if (!$ruta) {
-                    throw new \RuntimeException(
-                        'No se pudo guardar el archivo: ' . $documento
-                    );
-                }
-
-                $archivosNuevos[] = $ruta;
-
-                if ($prestamo->{$documento}) {
-                    $archivosAnteriores[] = $prestamo->{$documento};
-                }
-
-                $validated[$documento] = $ruta;
-            }
-        }
-
-        // ==========================================
-        // 9. ACTUALIZAR FECHA DE VENCIMIENTO
-        // ==========================================
-
-        unset($validated['cuotas']);
-
+        $fechaInicioAnterior = $prestamo->fecha_inicio
+            ? \Carbon\Carbon::parse($prestamo->fecha_inicio)->format('Y-m-d')
+            : null;
+        $fechaPrimerPagoAnterior = $prestamo->fecha_primer_pago
+            ? \Carbon\Carbon::parse($prestamo->fecha_primer_pago)->format('Y-m-d')
+            : null;
+        $modificaCondicionesFinancieras =
+            round((float) $validated['monto'], 2) !== round((float) $prestamo->monto, 2)
+            || $validated['formato_pago'] !== $prestamo->formato_pago
+            || (int) $validated['tipo_interes_id'] !== (int) $prestamo->tipo_interes_id
+            || round((float) $validated['tasa_interes'], 6) !== round((float) $prestamo->tasa_interes, 6)
+            || (int) $validated['plazo_prestamo_id'] !== (int) $prestamo->plazo_prestamo_id
+            || $validated['fecha_inicio'] !== $fechaInicioAnterior
+            || $validated['fecha_primer_pago'] !== $fechaPrimerPagoAnterior;
+        $cuotasValidadas = [];
         if ($modificaCondicionesFinancieras) {
-            $validated['fecha_vencimiento'] = max(
-                array_column($cuotasValidadas, 'fecha_vencimiento')
-            );
-        }
+            $cuotas = json_decode($validated['cuotas'] ?? '', true);
+            if (!is_array($cuotas) || empty($cuotas) || !array_is_list($cuotas)) {
+                return back()->withErrors([
+                    'cuotas' => 'Debes generar nuevamente las cuotas porque modificaste las condiciones del préstamo.'
+                ])->withInput();
+            }
+            $plazo = \App\Models\PlazoPrestamo::findOrFail($validated['plazo_prestamo_id']);
+            if (count($cuotas) !== (int) $plazo->cantidad) {
+                return back()->withErrors([
+                    'cuotas' => 'La cantidad de cuotas no coincide con el plazo seleccionado.'
+                ])->withInput();
+            }
+            $montoCentimos = (int) round((float) $validated['monto'] * 100);
+            $capitalAcumulado = 0;
+            foreach ($cuotas as $index => $cuota) {
+                if (!is_array($cuota)) {
+                    return back()->withErrors([
+                        'cuotas' => 'La cuota número ' . ($index + 1) . ' tiene un formato incorrecto.'
+                    ])->withInput();
+                }
+                $validator = Validator::make($cuota, [
+                    'numero_cuota' => 'required|integer|min:1',
+                    'fecha_vencimiento' => 'required|date',
+                    'monto_capital' => 'required|numeric|min:0',
+                    'monto_interes' => 'required|numeric|min:0',
+                    'monto_cuota' => 'required|numeric|min:0',
+                    'monto_pagado' => 'required|numeric|min:0',
+                    'saldo_pendiente' => 'required|numeric|min:0',
+                    'fecha_pago' => 'nullable|date',
+                    'estado' => 'required|in:pendiente,parcial,pagado,vencido',
+                    'observacion' => 'nullable|string|max:1000',
+                ]);
+                if ($validator->fails()) {
+                    return back()->withErrors([
+                        'cuotas' => 'La cuota número ' . ($index + 1) . ' contiene datos inválidos.'
+                    ])->withInput();
+                }
+                $c = $validator->validated();
+                if ((int) $c['numero_cuota'] !== $index + 1) {
+                    return back()->withErrors([
+                        'cuotas' => 'La numeración de las cuotas debe ser consecutiva.'
+                    ])->withInput();
+                }
+                $capital = (int) round((float) $c['monto_capital'] * 100);
+                $interes = (int) round((float) $c['monto_interes'] * 100);
+                $total = (int) round((float) $c['monto_cuota'] * 100);
+                if (abs($total - ($capital + $interes)) > 1) {
+                    return back()->withErrors([
+                        'cuotas' => 'El importe de la cuota número ' . ($index + 1) . ' no coincide con capital más interés.'
+                    ])->withInput();
+                }
+                if (
+                    (float) $c['monto_pagado'] > 0.001 ||
+                    !empty($c['fecha_pago']) ||
+                    $c['estado'] !== 'pendiente'
+                ) {
+                    return back()->withErrors([
+                        'cuotas' => 'El nuevo cronograma debe generarse sin pagos anteriores.'
+                    ])->withInput();
+                }
+                $capitalAcumulado += $capital;
 
-        // ==========================================
-        // 10. ACTUALIZAR DATOS DEL PRÉSTAMO
-        // ==========================================
-
-        foreach ($validated as $campo => $valor) {
-            $prestamo->{$campo} = $valor;
-        }
-
-        $prestamo->save();
-
-        // ==========================================
-        // 11. ACTUALIZAR EL CRONOGRAMA
-        // SOLAMENTE SI CAMBIARON LAS CONDICIONES
-        // ==========================================
-
-        if ($modificaCondicionesFinancieras) {
-
-            $cuotasExistentes = $prestamo->cuotas()
-                ->lockForUpdate()
-                ->get()
-                ->keyBy('numero_cuota');
-
-            foreach ($cuotasValidadas as $cuota) {
-
-                $numeroCuota = $cuota['numero_cuota'];
-
-                $datosCuota = [
-                    'numero_cuota' => $numeroCuota,
-                    'fecha_vencimiento' => $cuota['fecha_vencimiento'],
-                    'monto_capital' => $cuota['monto_capital'],
-                    'monto_interes' => $cuota['monto_interes'],
-                    'monto_cuota' => $cuota['monto_cuota'],
+                if ($capitalAcumulado > $montoCentimos) {
+                    return back()->withErrors([
+                        'cuotas' => 'El capital acumulado supera el monto del préstamo.'
+                    ])->withInput();
+                }
+                $saldoEsperado = $montoCentimos - $capitalAcumulado;
+                $saldoRecibido = (int) round((float) $c['saldo_pendiente'] * 100);
+                if (abs($saldoRecibido - $saldoEsperado) > 1) {
+                    return back()->withErrors([
+                        'cuotas' => 'El saldo pendiente de la cuota número ' . ($index + 1) . ' es incorrecto.'
+                    ])->withInput();
+                }
+                $cuotasValidadas[] = [
+                    'numero_cuota' => (int) $c['numero_cuota'],
+                    'fecha_vencimiento' => $c['fecha_vencimiento'],
+                    'monto_capital' => $capital / 100,
+                    'monto_interes' => $interes / 100,
+                    'monto_cuota' => $total / 100,
                     'monto_pagado' => 0,
-                    'saldo_pendiente' => $cuota['saldo_pendiente'],
+                    'saldo_pendiente' => $saldoEsperado / 100,
                     'fecha_pago' => null,
                     'estado' => 'pendiente',
-                    'observacion' => $cuota['observacion'] ?? null,
+                    'observacion' => $c['observacion'] ?? null,
                 ];
-
-                $cuotaExistente = $cuotasExistentes->get($numeroCuota);
-
-                if ($cuotaExistente) {
-
-                    foreach ($datosCuota as $campo => $valor) {
-                        $cuotaExistente->{$campo} = $valor;
+            }
+            if ($capitalAcumulado !== $montoCentimos) {
+                return back()->withErrors([
+                    'cuotas' => 'El capital total de las cuotas no coincide con el monto del préstamo.'
+                ])->withInput();
+            }
+            $ultimaCuota = end($cuotasValidadas);
+            if (abs((float) $ultimaCuota['saldo_pendiente']) > 0.01) {
+                return back()->withErrors([
+                    'cuotas' => 'El saldo pendiente de la última cuota debe ser S/ 0.00.'
+                ])->withInput();
+            }
+            $tienePagos = $prestamo->cuotas()
+                ->where(function ($query) {
+                    $query->where('monto_pagado', '>', 0)
+                        ->orWhereIn('estado', ['parcial', 'pagado']);
+                })->exists();
+            if ($tienePagos) {
+                return back()->withErrors([
+                    'cuotas' => 'No puedes reemplazar el cronograma porque existen pagos registrados.'
+                ])->withInput();
+            }
+        }
+        $documentos = ['foto_garantia','dni_foto','foto_vivienda','recibo_luz','foto_adicional',];
+        $archivosNuevos = [];
+        $archivosAnteriores = [];
+        DB::beginTransaction();
+        try {
+            foreach ($documentos as $documento) {
+                if ($request->hasFile($documento)) {
+                    $archivo = $request->file($documento);
+                    $nombreArchivo = $documento . '_' . uniqid() . '.' . $archivo->getClientOriginalExtension();
+                    $ruta = $archivo->storeAs('prestamos', $nombreArchivo, 'public');
+                    if (!$ruta) {
+                        throw new \RuntimeException('No se pudo guardar el archivo: ' . $documento);
                     }
-
-                    $cuotaExistente->save();
-
-                    $cuotasExistentes->forget($numeroCuota);
-
-                } else {
-
-                    $nuevaCuota = $prestamo->cuotas()->make();
-
-                    foreach ($datosCuota as $campo => $valor) {
-                        $nuevaCuota->{$campo} = $valor;
+                    $archivosNuevos[] = $ruta;
+                    if ($prestamo->{$documento}) {
+                        $archivosAnteriores[] = $prestamo->{$documento};
                     }
-
-                    $nuevaCuota->save();
+                    $validated[$documento] = $ruta;
                 }
             }
-
-            // Eliminar las cuotas sobrantes.
-            // Solo se llega aquí si no hay pagos registrados.
-
-            foreach ($cuotasExistentes as $cuotaExistente) {
-                $cuotaExistente->delete();
+            unset($validated['cuotas']);
+            if ($modificaCondicionesFinancieras) {
+                $validated['fecha_vencimiento'] = max(
+                    array_column($cuotasValidadas, 'fecha_vencimiento')
+                );
             }
+            $prestamo->cliente_id = $validated['cliente_id'];
+            $prestamo->estado_civil_id = $validated['estado_civil_id'];
+            $prestamo->ocupacion = $validated['ocupacion'] ?? null;
+            $prestamo->ingreso_mensual = $validated['ingreso_mensual'] ?? null;
+            $prestamo->lugar_trabajo = $validated['lugar_trabajo'] ?? null;
+            $prestamo->telefono = $validated['telefono'] ?? null;
+            $prestamo->nombre_aval = $validated['nombre_aval'] ?? null;
+            $prestamo->monto = $validated['monto'];
+            $prestamo->formato_pago = $validated['formato_pago'];
+            $prestamo->tipo_interes_id = $validated['tipo_interes_id'];
+            $prestamo->tasa_interes = $validated['tasa_interes'];
+            $prestamo->plazo_prestamo_id = $validated['plazo_prestamo_id'];
+            $prestamo->proposito_prestamo = $validated['proposito_prestamo'] ?? null;
+            $prestamo->fecha_inicio = $validated['fecha_inicio'];
+            $prestamo->fecha_primer_pago = $validated['fecha_primer_pago'];
+            $prestamo->fecha_vencimiento = $validated['fecha_vencimiento'] ?? $prestamo->fecha_vencimiento;
+            $prestamo->tipo_garantia_id = $validated['tipo_garantia_id'] ?? null;
+            $prestamo->valor_estimado = $validated['valor_estimado'] ?? null;
+            $prestamo->nota = $validated['nota'] ?? null;
+            $prestamo->estado = $validated['estado'];
+            foreach ($documentos as $documento) {
+                if (isset($validated[$documento])) {
+                    $prestamo->{$documento} = $validated[$documento];
+                }
+            }
+            $prestamo->save();
+            if ($modificaCondicionesFinancieras) {
+                $cuotasExistentes = $prestamo->cuotas()
+                    ->lockForUpdate()
+                    ->get()
+                    ->keyBy('numero_cuota');
+                foreach ($cuotasValidadas as $cuota) {
+                    $numero = $cuota['numero_cuota'];
+                    $existente = $cuotasExistentes->get($numero);
+                    if ($existente) {
+                        $existente->numero_cuota = $cuota['numero_cuota'];
+                        $existente->fecha_vencimiento = $cuota['fecha_vencimiento'];
+                        $existente->monto_capital = $cuota['monto_capital'];
+                        $existente->monto_interes = $cuota['monto_interes'];
+                        $existente->monto_cuota = $cuota['monto_cuota'];
+                        $existente->monto_pagado = $cuota['monto_pagado'];
+                        $existente->saldo_pendiente = $cuota['saldo_pendiente'];
+                        $existente->fecha_pago = $cuota['fecha_pago'];
+                        $existente->estado = $cuota['estado'];
+                        $existente->observacion = $cuota['observacion'];
+                        $existente->save();
+                        $cuotasExistentes->forget($numero);
+                    } else {
+                        $nuevaCuota = new \App\Models\CuotaPrestamo();
+                        $nuevaCuota->prestamo_id = $prestamo->id;
+                        $nuevaCuota->numero_cuota = $cuota['numero_cuota'];
+                        $nuevaCuota->fecha_vencimiento = $cuota['fecha_vencimiento'];
+                        $nuevaCuota->monto_capital = $cuota['monto_capital'];
+                        $nuevaCuota->monto_interes = $cuota['monto_interes'];
+                        $nuevaCuota->monto_cuota = $cuota['monto_cuota'];
+                        $nuevaCuota->monto_pagado = $cuota['monto_pagado'];
+                        $nuevaCuota->saldo_pendiente = $cuota['saldo_pendiente'];
+                        $nuevaCuota->fecha_pago = $cuota['fecha_pago'];
+                        $nuevaCuota->estado = $cuota['estado'];
+                        $nuevaCuota->observacion = $cuota['observacion'];
+                        $nuevaCuota->save();
+                    }
+                }
+                foreach ($cuotasExistentes as $sobrante) {
+                    $sobrante->delete();
+                }
+            }
+            DB::commit();
+            foreach ($archivosAnteriores as $archivoAnterior) {
+                Storage::disk('public')->delete($archivoAnterior);
+            }
+            return redirect()
+                ->route('admin.prestamo')
+                ->with(
+                    'success', $modificaCondicionesFinancieras
+                        ? 'Préstamo y cronograma de cuotas actualizados correctamente.'
+                        : 'Préstamo actualizado correctamente. Las cuotas existentes se conservaron.'
+                );
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            foreach ($archivosNuevos as $archivoNuevo) {
+                Storage::disk('public')->delete($archivoNuevo);
+            }
+            report($e);
+            return back()
+                ->with('error', 'Error al actualizar el préstamo: ' . $e->getMessage())
+                ->withInput();
         }
-
-        // ==========================================
-        // 12. CONFIRMAR
-        // ==========================================
-
-        DB::commit();
-
-        foreach ($archivosAnteriores as $archivoAnterior) {
-            Storage::disk('public')->delete($archivoAnterior);
-        }
-
-        return redirect()
-            ->route('admin.prestamo')
-            ->with(
-                'success',
-                $modificaCondicionesFinancieras
-                    ? 'Préstamo y nuevo cronograma de cuotas actualizados correctamente.'
-                    : 'Préstamo actualizado correctamente. Las cuotas existentes se conservaron.'
-            );
-
-    } catch (\Throwable $e) {
-
-        DB::rollBack();
-
-        foreach ($archivosNuevos as $archivoNuevo) {
-            Storage::disk('public')->delete($archivoNuevo);
-        }
-
-        report($e);
-
-        return back()
-            ->with('error', 'Error al actualizar el préstamo: ' . $e->getMessage())
-            ->withInput();
     }
-}
 
 
 
@@ -721,14 +608,30 @@ public function update(Request $request, string $id)
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Prestamo $prestamo)
+    
+    public function destroy(string $id)   
     {
-        //
+        $prestamo = DB::table('prestamos')->where('id', $id)->first();
+        if (!$prestamo) {
+            return redirect()->back()->withErrors(['error' => 'El préstamo que intentas eliminar no existe.']);
+        }
+        $documentos = [$prestamo->foto_garantia, $prestamo->dni_foto,$prestamo->foto_vivienda,$prestamo->recibo_luz,$prestamo->foto_adicional,];
+        try {
+            DB::beginTransaction();
+            DB::table('cuota_prestamos')->where('prestamo_id', $id)->delete();
+            DB::table('prestamos')->where('id', $id)->delete();
+            DB::commit();
+            foreach ($documentos as $documento) {
+                if ($documento && Storage::disk('public')->exists($documento)) {
+                    Storage::disk('public')->delete($documento);
+                }
+            }
+            return redirect()->back()->with('success','¡Préstamo, cuotas y documentos eliminados correctamente!'
+            );
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            report($e);
+            return redirect()->back()->withErrors(['error' => 'No se pudo eliminar el préstamo. Inténtalo nuevamente.']);
+        }
     }
-
-
- 
-
-
-
 }

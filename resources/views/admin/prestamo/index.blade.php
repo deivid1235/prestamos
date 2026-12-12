@@ -3,31 +3,6 @@
 @section('js')
 @endsection
 @section('content')
-   
-@if ($errors->any())
-    <div class="m-4 rounded-lg bg-red-100 p-4 text-red-700">
-        <strong>Corrige los siguientes errores:</strong>
-        <ul class="list-disc pl-5">
-            @foreach ($errors->all() as $error)
-                <li>{{ $error }}</li>
-            @endforeach
-        </ul>
-    </div>
-@endif
-
-@if (session('success'))
-    <div class="m-4 rounded-lg bg-green-100 p-4 text-green-700">
-        {{ session('success') }}
-    </div>
-@endif
-
-@if (session('error'))
-    <div class="m-4 rounded-lg bg-red-100 p-4 text-red-700">
-        {{ session('error') }}
-    </div>
-@endif
-
-
     <h1 class="flex items-center gap-2 text-sm font-semibold text-slate-700 mb-4">
         <i class="fa-solid fa-hand-holding-dollar text-slate-600"></i>
         Préstamos
@@ -133,19 +108,18 @@
                                     {{ $prestamo->fecha_vencimiento ? \Carbon\Carbon::parse($prestamo->fecha_vencimiento)->format('d/m/Y') : 'N/D' }}
                                 </td>
                                 <td class="py-3.5 px-4">
-                                    @if($prestamo->estado)
-                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-600">
-                                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                                            Activo
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold
+                                        {{ $prestamo->estado ? 'bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/20' : 'bg-rose-50 text-rose-700 ring-1 ring-inset ring-rose-600/20' }}">
+                                        <span class="relative flex h-2 w-2">
+                                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75
+                                                {{ $prestamo->estado ? 'bg-emerald-400' : 'bg-rose-400' }}"></span>
+                                            <span class="relative inline-flex rounded-full h-2 w-2
+                                                {{ $prestamo->estado ? 'bg-emerald-500' : 'bg-rose-500' }}"></span>
                                         </span>
-                                    @else
-                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-red-50 text-red-600">
-                                            <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
-                                            Inactivo
-                                        </span>
-                                    @endif
+                                        {{ $prestamo->estado ? 'Activo' : 'Inactivo' }}
+                                    </span>
                                 </td>
-                                 <td class="py-4 px-4">
+                                <td class="py-4 px-4">
                                     <div class="flex justify-end">
                                         <button type="button" popovertarget="popCliente{{ $prestamo->id }}" style="anchor-name: --btn-prestamo-{{ $prestamo->id }};"
                                             class="flex items-center justify-center w-9 h-9 rounded-lg cursor-pointer text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors border border-slate-300 shrink-0">
@@ -160,6 +134,296 @@
                                                 Ver
                                             </button>
 
+                                            <div id="modalVerPrestamo{{ $prestamo->id }}" class="hidden fixed inset-0 z-[99999] flex items-start justify-center pt-6 sm:pt-12 overflow-y-auto">
+                                                <div class="absolute inset-0 bg-black/10" onclick="document.getElementById('modalVerPrestamo{{ $prestamo->id }}').classList.add('hidden')">
+                                                </div>
+                                                <div class="relative bg-white rounded-2xl shadow-xl w-full max-w-5xl mx-3 sm:mx-4 p-4 sm:p-6 my-4 sm:my-0">
+                                                    <div class="flex items-center justify-between mb-4">
+                                                        <h2 class="text-xl font-semibold text-slate-800">
+                                                            Ver Préstamo
+                                                        </h2>
+                                                        <button type="button" onclick="document.getElementById('modalVerPrestamo{{ $prestamo->id }}').classList.add('hidden')"
+                                                            class="text-slate-400 hover:text-slate-600 text-lg">
+                                                            <i class="fa-solid fa-xmark"></i>
+                                                        </button>
+                                                    </div>
+                                                    <div>
+                                                        <input type="radio" name="vtab_prestamo_{{ $prestamo->id }}" id="vtab1_{{ $prestamo->id }}" class="peer/vtab1 hidden" checked>
+                                                        <input type="radio" name="vtab_prestamo_{{ $prestamo->id }}" id="vtab2_{{ $prestamo->id }}" class="peer/vtab2 hidden">
+                                                        <input type="radio" name="vtab_prestamo_{{ $prestamo->id }}" id="vtab3_{{ $prestamo->id }}" class="peer/vtab3 hidden">
+                                                        <input type="radio" name="vtab_prestamo_{{ $prestamo->id }}" id="vtab4_{{ $prestamo->id }}" class="peer/vtab4 hidden">
+                                                        <input type="radio" name="vtab_prestamo_{{ $prestamo->id }}" id="vtab5_{{ $prestamo->id }}" class="peer/vtab5 hidden">
+                                                        <input type="radio" name="vtab_prestamo_{{ $prestamo->id }}" id="vtab6_{{ $prestamo->id }}" class="peer/vtab6 hidden">
+                                                        <div class="flex flex-row flex-nowrap border-b border-slate-200 mb-6 gap-6 overflow-x-auto scrollbar-thin">
+                                                            <label for="vtab1_{{ $prestamo->id }}" class="pb-3 text-sm font-semibold cursor-pointer transition-all whitespace-nowrap shrink-0
+                                                                peer-checked/vtab1:text-indigo-600 peer-checked/vtab1:border-b-2 peer-checked/vtab1:border-indigo-600 text-slate-500 hover:text-slate-800 border-b-2 border-transparent">
+                                                                <i class="fa-solid fa-user-check mr-1.5"></i>
+                                                                Cliente y Perfil
+                                                            </label>
+                                                            <label for="vtab2_{{ $prestamo->id }}" class="pb-3 text-sm font-semibold cursor-pointer transition-all whitespace-nowrap shrink-0
+                                                                peer-checked/vtab2:text-indigo-600 peer-checked/vtab2:border-b-2 peer-checked/vtab2:border-indigo-600 text-slate-500 hover:text-slate-800 border-b-2 border-transparent">
+                                                                <i class="fa-solid fa-hand-holding-dollar mr-1.5"></i>
+                                                                Préstamo y Plazos
+                                                            </label>
+                                                            <label for="vtab3_{{ $prestamo->id }}" class="pb-3 text-sm font-semibold cursor-pointer transition-all whitespace-nowrap shrink-0
+                                                                peer-checked/vtab3:text-indigo-600 peer-checked/vtab3:border-b-2 peer-checked/vtab3:border-indigo-600 text-slate-500 hover:text-slate-800 border-b-2 border-transparent">
+                                                                <i class="fa-solid fa-shield-halved mr-1.5"></i>
+                                                                Garantía
+                                                            </label>
+                                                            <label for="vtab4_{{ $prestamo->id }}" class="pb-3 text-sm font-semibold cursor-pointer transition-all whitespace-nowrap shrink-0
+                                                                peer-checked/vtab4:text-indigo-600 peer-checked/vtab4:border-b-2 peer-checked/vtab4:border-indigo-600 text-slate-500 hover:text-slate-800 border-b-2 border-transparent">
+                                                                <i class="fa-solid fa-folder-open mr-1.5"></i>
+                                                                Archivos / Fotos
+                                                            </label>
+                                                            <label for="vtab6_{{ $prestamo->id }}" class="pb-3 text-sm font-semibold cursor-pointer transition-all whitespace-nowrap shrink-0
+                                                                peer-checked/vtab6:text-indigo-600 peer-checked/vtab6:border-b-2 peer-checked/vtab6:border-indigo-600 text-slate-500 hover:text-slate-800 border-b-2 border-transparent">
+                                                                <i class="fa-solid fa-calendar-alt mr-1.5"></i>
+                                                                Cuotas de Préstamo
+                                                            </label>
+                                                            <label for="vtab5_{{ $prestamo->id }}" class="pb-3 text-sm font-semibold cursor-pointer transition-all whitespace-nowrap shrink-0
+                                                                peer-checked/vtab5:text-indigo-600 peer-checked/vtab5:border-b-2 peer-checked/vtab5:border-indigo-600 text-slate-500 hover:text-slate-800 border-b-2 border-transparent">
+                                                                <i class="fa-solid fa-circle-info mr-1.5"></i>
+                                                                Otros
+                                                            </label>
+                                                        </div>
+                                                        <div class="hidden peer-checked/vtab1:block space-y-4">
+                                                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                                                <div>
+                                                                    <label class="block text-sm font-medium text-slate-700 mb-1">Cliente</label>
+                                                                    @php $cliVer = collect($clientes ?? [])->firstWhere('id', $prestamo->cliente_id); @endphp
+                                                                    <input type="text" readonly value="{{ $cliVer ? $cliVer->nombre . ' ' . $cliVer->apellidos . ' (' . $cliVer->numero_documento . ')' : '—' }}" class="w-full rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 focus:outline-none">
+                                                                </div>
+                                                                <div>
+                                                                    <label class="block text-sm font-medium text-slate-700 mb-1">Estado Civil</label>
+                                                                    <input type="text" readonly value="{{ optional(collect($estadosCiviles ?? [])->firstWhere('id', $prestamo->estado_civil_id))->nombre ?? '—' }}" class="w-full rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 focus:outline-none">
+                                                                </div>
+                                                                <div>
+                                                                    <label class="block text-sm font-medium text-slate-700 mb-1">Ocupación</label>
+                                                                    <input type="text" readonly value="{{ $prestamo->ocupacion ?: '—' }}" class="w-full rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 focus:outline-none">
+                                                                </div>
+                                                                <div>
+                                                                    <label class="block text-sm font-medium text-slate-700 mb-1">Ingreso Mensual</label>
+                                                                    <input type="text" readonly value="{{ $prestamo->ingreso_mensual !== null ? 'S/ ' . number_format($prestamo->ingreso_mensual, 2) : '—' }}" class="w-full rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 focus:outline-none">
+                                                                </div>
+                                                                <div>
+                                                                    <label class="block text-sm font-medium text-slate-700 mb-1">Lugar de Trabajo</label>
+                                                                    <input type="text" readonly value="{{ $prestamo->lugar_trabajo ?: '—' }}" class="w-full rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 focus:outline-none">
+                                                                </div>
+                                                                <div>
+                                                                    <label class="block text-sm font-medium text-slate-700 mb-1">Teléfono</label>
+                                                                    <input type="text" readonly value="{{ $prestamo->telefono ?: '—' }}" class="w-full rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 focus:outline-none">
+                                                                </div>
+                                                                <div class="md:col-span-2">
+                                                                    <label class="block text-sm font-medium text-slate-700 mb-1">Nombre del Aval</label>
+                                                                    <input type="text" readonly value="{{ $prestamo->nombre_aval ?: '—' }}" class="w-full rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 focus:outline-none">
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="hidden peer-checked/vtab2:block space-y-4">
+                                                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                                                <div>
+                                                                    <label class="block text-sm font-medium text-slate-700 mb-1">Monto del Préstamo</label>
+                                                                    <input type="text" readonly value="S/ {{ number_format($prestamo->monto, 2) }}" class="w-full rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 focus:outline-none">
+                                                                </div>
+                                                                <div>
+                                                                    <label class="block text-sm font-medium text-slate-700 mb-1">Formato de Pago</label>
+                                                                    <input type="text" readonly value="{{ $prestamo->formato_pago ?: '—' }}" class="w-full rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 focus:outline-none">
+                                                                </div>
+                                                                <div>
+                                                                    <label class="block text-sm font-medium text-slate-700 mb-1">Tipo de Interés</label>
+                                                                    <input type="text" readonly value="{{ optional(collect($tiposInteres ?? [])->firstWhere('id', $prestamo->tipo_interes_id))->nombre ?? '—' }}" class="w-full rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 focus:outline-none">
+                                                                </div>
+                                                                <div>
+                                                                    <label class="block text-sm font-medium text-slate-700 mb-1">Tasa de Interés (%)</label>
+                                                                    <input type="text" readonly value="{{ $prestamo->tasa_interes !== null ? number_format($prestamo->tasa_interes, 2) . ' %' : '—' }}" class="w-full rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 focus:outline-none">
+                                                                </div>
+                                                                <div>
+                                                                    <label class="block text-sm font-medium text-slate-700 mb-1">Plazo de Préstamo</label>
+                                                                    @php $plazoVer = collect($plazosPrestamo ?? [])->firstWhere('id', $prestamo->plazo_prestamo_id); @endphp
+                                                                    <input type="text" readonly value="{{ $plazoVer ? $plazoVer->nombre . ' (' . $plazoVer->cantidad . ' ' . $plazoVer->unidad_id . ')' : '—' }}" class="w-full rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 focus:outline-none">
+                                                                </div>
+                                                                <div>
+                                                                    <label class="block text-sm font-medium text-slate-700 mb-1">Propósito del Préstamo</label>
+                                                                    <input type="text" readonly value="{{ $prestamo->proposito_prestamo ?: '—' }}" class="w-full rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 focus:outline-none">
+                                                                </div>
+                                                                <div>
+                                                                    <label class="block text-sm font-medium text-slate-700 mb-1">Fecha de Inicio</label>
+                                                                    <input type="text" readonly value="{{ $prestamo->fecha_inicio ? \Carbon\Carbon::parse($prestamo->fecha_inicio)->format('d/m/Y') : '—' }}" class="w-full rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 focus:outline-none">
+                                                                </div>
+                                                                <div>
+                                                                    <label class="block text-sm font-medium text-slate-700 mb-1">Fecha Primer Pago</label>
+                                                                    <input type="text" readonly value="{{ $prestamo->fecha_primer_pago ? \Carbon\Carbon::parse($prestamo->fecha_primer_pago)->format('d/m/Y') : '—' }}" class="w-full rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 focus:outline-none">
+                                                                </div>
+                                                                <div>
+                                                                    <label class="block text-sm font-medium text-slate-700 mb-1">Fecha de Vencimiento</label>
+                                                                    <input type="text" readonly value="{{ $prestamo->fecha_vencimiento ? \Carbon\Carbon::parse($prestamo->fecha_vencimiento)->format('d/m/Y') : '—' }}" class="w-full rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 focus:outline-none">
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="hidden peer-checked/vtab3:block space-y-4">
+                                                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                                                <div>
+                                                                    <label class="block text-sm font-medium text-slate-700 mb-1">Tipo de Garantía</label>
+                                                                    <input type="text" readonly value="{{ optional(collect($tiposGarantia ?? [])->firstWhere('id', $prestamo->tipo_garantia_id))->nombre ?? '—' }}" class="w-full rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 focus:outline-none">
+                                                                </div>
+
+                                                                <div>
+                                                                    <label class="block text-sm font-medium text-slate-700 mb-1">Valor Estimado</label>
+                                                                    <input type="text" readonly value="{{ $prestamo->valor_estimado !== null ? 'S/ ' . number_format($prestamo->valor_estimado, 2) : '—' }}" class="w-full rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 focus:outline-none">
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="hidden peer-checked/vtab4:block space-y-5">
+                                                            @php
+                                                                $archivosVer = [
+                                                                    'foto_garantia'  => ['Foto de Garantía', 'Vista previa garantía'],
+                                                                    'dni_foto'       => ['Foto DNI', 'Vista previa DNI'],
+                                                                    'foto_vivienda'  => ['Foto de Vivienda', 'Vista previa vivienda'],
+                                                                    'recibo_luz'     => ['Recibo de Luz', 'Vista previa recibo de luz'],
+                                                                    'foto_adicional' => ['Foto Adicional', 'Vista previa adicional'],
+                                                                ];
+                                                            @endphp
+                                                            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+                                                                @foreach($archivosVer as $campo => [$titulo, $alt])
+                                                                    @php $rutaVer = $prestamo->{$campo} ?? null; @endphp
+                                                                    <div>
+                                                                        <p class="block text-sm font-medium text-slate-700 mb-2">{{ $titulo }}</p>
+                                                                        <div class="relative w-36 h-40">
+                                                                            @if(!empty($rutaVer))
+                                                                                <a href="{{ asset('storage/' . $rutaVer) }}" target="_blank"
+                                                                                    class="block w-full h-full rounded-2xl border-2 border-slate-200 bg-white overflow-hidden hover:border-indigo-400 transition">
+                                                                                    <img src="{{ asset('storage/' . $rutaVer) }}" class="w-full h-full object-cover" alt="{{ $alt }}">
+                                                                                </a>
+                                                                            @else
+                                                                                <div class="flex flex-col items-center justify-center w-full h-full rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50">
+                                                                                    <i class="fa-regular fa-image text-xl text-slate-400 mb-1.5"></i>
+                                                                                    <span class="text-xs font-medium text-slate-400">Sin imagen</span>
+                                                                                </div>
+                                                                            @endif
+                                                                        </div>
+                                                                    </div>
+                                                                @endforeach
+                                                            </div>
+                                                        </div>
+                                                        <div class="hidden peer-checked/vtab6:block space-y-6">
+                                                            <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+                                                                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-4 border-b border-slate-200">
+                                                                    <div>
+                                                                        <h3 class="text-base font-semibold text-slate-800">
+                                                                            <i class="fas fa-calendar-alt text-indigo-600 mr-2"></i>
+                                                                            Cronograma de Cuotas
+                                                                        </h3>
+                                                                        <p class="text-xs text-slate-500 mt-1">
+                                                                            Detalle completo de las cuotas registradas del préstamo.
+                                                                        </p>
+                                                                    </div>
+                                                                    <span class="inline-flex items-center px-3 py-2 rounded-lg bg-indigo-50 text-indigo-700 text-sm font-semibold">
+                                                                        <i class="fas fa-list-ol mr-2"></i>
+                                                                        {{ $prestamo->cuotas->count() }} cuotas
+                                                                    </span>
+                                                                </div>
+                                                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4">
+                                                                    <div class="bg-blue-50 border border-blue-100 rounded-lg p-3">
+                                                                        <p class="text-xs text-blue-600 font-medium">Total capital</p>
+                                                                        <p class="text-lg font-bold text-blue-800 mt-1">S/ {{ number_format($prestamo->cuotas->sum('monto_capital'), 2) }}</p>
+                                                                    </div>
+                                                                    <div class="bg-amber-50 border border-amber-100 rounded-lg p-3">
+                                                                        <p class="text-xs text-amber-600 font-medium">Total intereses</p>
+                                                                        <p class="text-lg font-bold text-amber-800 mt-1">S/ {{ number_format($prestamo->cuotas->sum('monto_interes'), 2) }}</p>
+                                                                    </div>
+                                                                    <div class="bg-emerald-50 border border-emerald-100 rounded-lg p-3">
+                                                                        <p class="text-xs text-emerald-600 font-medium">Total a pagar</p>
+                                                                        <p class="text-lg font-bold text-emerald-800 mt-1">S/ {{ number_format($prestamo->cuotas->sum('monto_cuota'), 2) }}</p>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="px-4 pb-4">
+                                                                    <div class="border border-slate-200 rounded-lg overflow-hidden">
+                                                                        <div class="overflow-x-auto overflow-y-auto max-h-[200px]">
+                                                                            <table class="w-full min-w-[1100px] text-sm text-left whitespace-nowrap">
+                                                                                <thead class="sticky top-0 z-10 bg-slate-100 text-slate-600 uppercase text-xs shadow-sm">
+                                                                                    <tr>
+                                                                                        <th class="px-4 py-3 text-center">N°</th>
+                                                                                        <th class="px-4 py-3">Vencimiento</th>
+                                                                                        <th class="px-4 py-3 text-right">Capital</th>
+                                                                                        <th class="px-4 py-3 text-right">Interés</th>
+                                                                                        <th class="px-4 py-3 text-right">Cuota total</th>
+                                                                                        <th class="px-4 py-3 text-right">Pagado</th>
+                                                                                        <th class="px-4 py-3 text-right">Saldo pendiente</th>
+                                                                                        <th class="px-4 py-3 text-center">Estado</th>
+                                                                                    </tr>
+                                                                                </thead>
+                                                                                <tbody class="divide-y divide-slate-100">
+                                                                                    @forelse($prestamo->cuotas as $cuota)
+                                                                                        <tr class="hover:bg-slate-50">
+                                                                                            <td class="px-4 py-3 text-center font-semibold">{{ $cuota->numero_cuota }}</td>
+                                                                                            <td class="px-4 py-3">{{ \Carbon\Carbon::parse($cuota->fecha_vencimiento)->format('d/m/Y') }}</td>
+                                                                                            <td class="px-4 py-3 text-right">S/ {{ number_format($cuota->monto_capital, 2) }}</td>
+                                                                                            <td class="px-4 py-3 text-right">S/ {{ number_format($cuota->monto_interes, 2) }}</td>
+                                                                                            <td class="px-4 py-3 text-right font-semibold">S/ {{ number_format($cuota->monto_cuota, 2) }}</td>
+                                                                                            <td class="px-4 py-3 text-right text-emerald-700">S/ {{ number_format($cuota->monto_pagado, 2) }}</td>
+                                                                                            <td class="px-4 py-3 text-right font-semibold text-red-600">S/ {{ number_format($cuota->saldo_pendiente, 2) }}</td>
+                                                                                            <td class="px-4 py-3 text-center">
+                                                                                                @if($cuota->estado === 'pagado')
+                                                                                                    <span class="px-2 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">Pagado</span>
+                                                                                                @elseif($cuota->estado === 'parcial')
+                                                                                                    <span class="px-2 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-700">Parcial</span>
+                                                                                                @else
+                                                                                                    <span class="px-2 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-700">Pendiente</span>
+                                                                                                @endif
+                                                                                            </td>
+                                                                                        </tr>
+                                                                                    @empty
+                                                                                        <tr>
+                                                                                            <td colspan="8" class="px-4 py-10 text-center text-slate-400">
+                                                                                                <i class="fas fa-calendar-times text-3xl mb-2"></i>
+                                                                                                <p>No hay cuotas registradas para este préstamo.</p>
+                                                                                            </td>
+                                                                                        </tr>
+                                                                                    @endforelse
+                                                                                </tbody>
+                                                                                <tfoot class="sticky bottom-0 bg-slate-100 font-bold text-slate-800 border-t border-slate-200">
+                                                                                    <tr>
+                                                                                        <td colspan="2" class="px-4 py-3">TOTALES</td>
+                                                                                        <td class="px-4 py-3 text-right">S/ {{ number_format($prestamo->cuotas->sum('monto_capital'), 2) }}</td>
+                                                                                        <td class="px-4 py-3 text-right">S/ {{ number_format($prestamo->cuotas->sum('monto_interes'), 2) }}</td>
+                                                                                        <td class="px-4 py-3 text-right">S/ {{ number_format($prestamo->cuotas->sum('monto_cuota'), 2) }}</td>
+                                                                                        <td colspan="3"></td>
+                                                                                    </tr>
+                                                                                </tfoot>
+                                                                            </table>
+                                                                        </div>
+                                                                    </div>
+                                                                    <p class="text-xs text-slate-400 mt-2">
+                                                                        <i class="fas fa-info-circle mr-1"></i>
+                                                                        Desliza la tabla horizontal o verticalmente para visualizar todas las cuotas.
+                                                                    </p>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="hidden peer-checked/vtab5:block space-y-5">
+                                                            <div>
+                                                                <label class="block text-sm font-medium text-slate-700 mb-1">Nota / Observaciones</label>
+                                                                <textarea rows="3" readonly class="w-full rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 focus:outline-none">{{ $prestamo->nota }}</textarea>
+                                                            </div>
+                                                            <div>
+                                                                <label class="block text-sm font-medium text-slate-700 mb-2">Estado</label>
+                                                                @if($prestamo->estado)
+                                                                    <span class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">Activo</span>
+                                                                @else
+                                                                    <span class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-200 text-slate-600">Inactivo</span>
+                                                                @endif
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="flex justify-end gap-3 mt-8 pt-4 border-t border-slate-100">
+                                                            <button type="button" onclick="document.getElementById('modalVerPrestamo{{ $prestamo->id }}').classList.add('hidden')"
+                                                                class="px-5 py-2 rounded-md border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50">
+                                                                Cerrar
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
 
                                             <button type="button"  onclick="document.getElementById('modalEditarPrestamo{{ $prestamo->id }}').classList.remove('hidden')"
                                                 class="w-full flex items-center gap-3 px-4 py-2 text-sm text-slate-700 hover:bg-slate-100 rounded-md text-left">
@@ -185,7 +449,7 @@
                                                         @csrf
                                                         @method('PUT')
 
-                                                        <input type="hidden"name="cuotas"id="cuotas_json_{{ $prestamo->id }}"value="{{ json_encode($prestamo->cuotas) }}">
+                                                        <input type="hidden" name="cuotas_json" id="cuotas_json_{{ $prestamo->id }}"  value="{{ json_encode($prestamo->cuotas) }}">
                                                         
                                                         <input type="radio" name="tab_prestamo_{{ $prestamo->id }}" id="ptab1_{{ $prestamo->id }}" class="peer/ptab1 hidden" checked>
                                                         <input type="radio" name="tab_prestamo_{{ $prestamo->id }}" id="ptab2_{{ $prestamo->id }}" class="peer/ptab2 hidden">
@@ -574,12 +838,8 @@
                                     <div class="flex flex-col items-center justify-center">
                                         <i class="fa-solid fa-hand-holding-dollar text-3xl mb-3"
                                         style="color: #269ad5;"></i>
-                                        <p class="text-sm font-semibold text-slate-600">
-                                            No hay préstamos registrados
-                                        </p>
-                                        <p class="text-xs text-slate-400 mt-1">
-                                            Los préstamos registrados aparecerán aquí.
-                                        </p>
+                                        <p class="text-sm font-semibold text-slate-600"> No hay préstamos registrados</p>
+                                        <p class="text-xs text-slate-400 mt-1">Los préstamos registrados aparecerán aquí.</p>
                                     </div>
                                 </td>
                             </tr>
