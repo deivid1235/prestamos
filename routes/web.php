@@ -85,8 +85,11 @@ Route::middleware('auth')->group(function () {
     // Prestamo
     Route::get('/admin/prestamo', [App\Http\Controllers\PrestamoController::class, 'index'])->name('admin.prestamo')->middleware('auth');
     Route::post('/admin/prestamo', [App\Http\Controllers\PrestamoController::class, 'store'])->name('admin.prestamo.store')->middleware('auth');
+    Route::get('/admin/prestamo/create', [App\Http\Controllers\PrestamoController::class, 'create'])->name('admin.prestamo.create')->middleware('auth');
     Route::get('/admin/prestamo/{id}/edit', [App\Http\Controllers\PrestamoController::class, 'edit'])->name('admin.prestamo.edit')->middleware('auth');
     Route::put('/admin/prestamo/{id}', [App\Http\Controllers\PrestamoController::class, 'update'])->name('admin.prestamo.update')->middleware('auth');
     Route::delete('/admin/prestamo/{id}', [App\Http\Controllers\PrestamoController::class, 'destroy'])->name('admin.prestamo.destroy')->middleware('auth');
+    Route::post('/admin/prestamo/generarcuotas', [App\Http\Controllers\PrestamoController::class, 'generarCuotas'])->name('admin.prestamo.generarCuotas')->middleware('auth');
+
 
 });

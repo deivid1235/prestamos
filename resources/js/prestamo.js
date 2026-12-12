@@ -1,104 +1,128 @@
+document.addEventListener('DOMContentLoaded', function () {
+    const clienteSelect = document.getElementById('cliente_id');
+    if (clienteSelect && !clienteSelect.tomselect) {
+        new TomSelect('#cliente_id', {
+            create: false,
+            placeholder: 'Buscar cliente por nombre o DNI...',
+            searchField: ['text'],
+            maxOptions: 100,
+            sortField: {field: 'text',direction: 'asc'},
+            render: {
+                no_results: function () {
+                    return `
+                        <div class="p-3 text-center text-gray-500 text-sm">
+                            <i class="fas fa-search mr-1"></i>
+                            No se encontraron clientes.
+                        </div>`;
+                }
+            }
+        });
+    }
+});
+
 
 document.addEventListener('DOMContentLoaded', function () {
-
-    const monto = document.getElementById('monto');
-    const tasa = document.getElementById('tasa_interes');
-    const tipoInteres = document.getElementById('tipo_interes_id');
-    const plazo = document.getElementById('plazo_prestamo_id');
-    const resultado = document.getElementById('monto_a_pagar');
-
-    if (!monto || !tasa || !tipoInteres || !plazo || !resultado) {
-        console.error('No se encontraron todos los campos del préstamo.');
-        return;
-    }
-
-    const moneda = new Intl.NumberFormat('es-PE', {
-        style: 'currency',
-        currency: 'PEN',
-        minimumFractionDigits: 2
-    });
-
-    function calcularMonto() {
-
-        const capital = parseFloat(monto.value) || 0;
-        const porcentaje = parseFloat(tasa.value) || 0;
-
-        const opcionTipo = tipoInteres.options[tipoInteres.selectedIndex];
-        const tipo = (opcionTipo?.dataset.tipo || '').toLowerCase();
-
-        const opcionPlazo = plazo.options[plazo.selectedIndex];
-
-        // Obtener el plazo en días desde data-dias
-        const dias = parseFloat(opcionPlazo?.dataset.dias) || 0;
-
-        // Convertir los días a meses (mes comercial de 30 días)
-        const meses = dias / 30;
-
-        let interes = 0;
-        let total = 0;
-
-        if (capital <= 0 || porcentaje < 0 || dias <= 0 || !tipo) {
-            resultado.value = '';
+    const inputFotoGarantia = document.getElementById('foto_garantia');
+    const previewFotoGarantia = document.getElementById('preview-foto-garantia');
+    const placeholderFotoGarantia = document.getElementById('placeholder-foto-garantia');
+    const eliminarFotoGarantia = document.getElementById('eliminar-foto-garantia');
+    if (!inputFotoGarantia ||!previewFotoGarantia ||!placeholderFotoGarantia ||!eliminarFotoGarantia) return;
+    let imagenGarantiaAnterior = null;
+    inputFotoGarantia.addEventListener('change', function () {
+        const archivo = this.files[0];
+        if (!archivo) return;
+        if (!['image/png', 'image/jpeg', 'image/webp'].includes(archivo.type)) {
+            alert('Selecciona una imagen PNG, JPG o WEBP.');
+            this.value = '';
             return;
         }
-
-        const tasaDecimal = porcentaje / 100;
-
-        // INTERÉS SIMPLE
-        if (tipo.includes('simple')) {
-
-            interes = capital * tasaDecimal * meses;
-
+        if (imagenGarantiaAnterior) {
+            URL.revokeObjectURL(imagenGarantiaAnterior);
         }
-
-        // INTERÉS COMPUESTO MENSUAL
-        else if (tipo.includes('compuesto')) {
-
-            total = capital * Math.pow(1 + tasaDecimal, meses);
-            interes = total - capital;
-
-        }
-
-        // INTERÉS DIARIO
-        else if (tipo.includes('diario')) {
-
-            interes = capital * tasaDecimal * dias;
-
-        }
-
-        // INTERÉS FIJO
-        else if (tipo.includes('fijo')) {
-
-            interes = capital * tasaDecimal;
-
-        }
-
-        // INTERÉS MENSUAL
-        else if (tipo.includes('mensual')) {
-
-            interes = capital * tasaDecimal * meses;
-
-        }
-
-        else {
-            resultado.value = 'Tipo de interés no configurado';
-            return;
-        }
-
-        total = capital + interes;
-
-        resultado.value = moneda.format(total);
-    }
-
-    // Detectar cambios en los campos
-    [monto, tasa, tipoInteres, plazo].forEach(element => {
-
-        element.addEventListener('input', calcularMonto);
-        element.addEventListener('change', calcularMonto);
-
+        imagenGarantiaAnterior = URL.createObjectURL(archivo);
+        previewFotoGarantia.src = imagenGarantiaAnterior;
+        previewFotoGarantia.classList.remove('hidden');
+        placeholderFotoGarantia.classList.add('hidden');
+        eliminarFotoGarantia.classList.remove('hidden');
+        eliminarFotoGarantia.classList.add('flex');
     });
-
-    // Calcular al cargar
-    calcularMonto();
-
+    eliminarFotoGarantia.addEventListener('click', function () {
+        inputFotoGarantia.value = '';
+        previewFotoGarantia.src = '';
+        previewFotoGarantia.classList.add('hidden');
+        placeholderFotoGarantia.classList.remove('hidden');
+        eliminarFotoGarantia.classList.add('hidden');
+        eliminarFotoGarantia.classList.remove('flex');
+        if (imagenGarantiaAnterior) {
+            URL.revokeObjectURL(imagenGarantiaAnterior);
+            imagenGarantiaAnterior = null;
+        }
+    });
 });
+
+
+
+
+document.addEventListener('DOMContentLoaded', function () {
+    const fotos = [
+        {
+            input: 'dni_foto',preview: 'preview-dni-foto',placeholder: 'placeholder-dni-foto',eliminar: 'eliminar-dni-foto'
+        },
+        {
+            input: 'foto_vivienda',preview: 'preview-foto-vivienda',placeholder: 'placeholder-foto-vivienda',eliminar: 'eliminar-foto-vivienda'
+        },
+        {
+            input: 'recibo_luz',preview: 'preview-recibo-luz',placeholder: 'placeholder-recibo-luz',eliminar: 'eliminar-recibo-luz'
+        },
+        {
+            input: 'foto_adicional',preview: 'preview-foto-adicional',placeholder: 'placeholder-foto-adicional',eliminar: 'eliminar-foto-adicional'
+        }
+    ];
+    fotos.forEach(config => {
+        const input = document.getElementById(config.input);
+        const preview = document.getElementById(config.preview);
+        const placeholder = document.getElementById(config.placeholder);
+        const btnEliminar = document.getElementById(config.eliminar);
+        if (!input || !preview || !placeholder || !btnEliminar) {
+            console.error('No se encontraron los elementos:', config.input);
+            return;
+        }
+        let imagenAnterior = null;
+        input.addEventListener('change', function () {
+            const archivo = this.files[0];
+            if (!archivo) return;
+            const formatosPermitidos = [
+                'image/png',
+                'image/jpeg',
+                'image/webp'
+            ];
+            if (!formatosPermitidos.includes(archivo.type)) {
+                alert('Selecciona una imagen PNG, JPG o WEBP.');
+                this.value = '';
+                return;
+            }
+            if (imagenAnterior) {
+                URL.revokeObjectURL(imagenAnterior);
+            }
+            imagenAnterior = URL.createObjectURL(archivo);
+            preview.src = imagenAnterior;
+            preview.classList.remove('hidden');
+            placeholder.classList.add('hidden');
+            btnEliminar.classList.remove('hidden');
+            btnEliminar.classList.add('flex');
+        });
+        btnEliminar.addEventListener('click', function () {
+            input.value = '';
+            preview.src = '';
+            preview.classList.add('hidden');
+            placeholder.classList.remove('hidden');
+            btnEliminar.classList.add('hidden');
+            btnEliminar.classList.remove('flex');
+            if (imagenAnterior) {
+                URL.revokeObjectURL(imagenAnterior);
+                imagenAnterior = null;
+            }
+        });
+    });
+});
+

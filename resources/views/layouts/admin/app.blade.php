@@ -12,6 +12,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/tom-select@2.4.3/dist/css/tom-select.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/tom-select@2.4.3/dist/js/tom-select.complete.min.js"></script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @yield('css')
 
@@ -514,8 +516,8 @@
                             </li>
 
                             {{-- PRÉSTAMOS --}}
-                            <li class="nav-parent {{ request()->routeIs('admin.prestamo') ? 'nav-expanded' : '' }}"
-                                style="{{ request()->routeIs('admin.prestamo') ? 'display: block;' : '' }}">
+                            <li class="nav-parent {{ request()->routeIs('admin.prestamo','admin.prestamo.create') ? 'nav-expanded' : '' }}"
+                                style="{{ request()->routeIs('admin.prestamo.index') ? 'display: block;' : '' }}">
                                 <a class="nav-link" href="#">
                                     <i class="fas fa-hand-holding-dollar"></i>
                                     <span>Préstamos</span>
@@ -523,9 +525,9 @@
                                 </a>
 
                                 <ul class="nav-children"
-                                    style="{{ request()->routeIs('') ? 'display: block !important;' : '' }}">
-                                    <li class="{{ request()->routeIs('') ? 'nav-active' : '' }}">
-                                        <a class="nav-link" href="">
+                                    style="{{ request()->routeIs('admin.prestamo') ? 'display: block !important;' : '' }}">
+                                    <li class="{{ request()->routeIs('admin.prestamo') ? 'nav-active' : '' }}">
+                                        <a class="nav-link" href="{{ route('admin.prestamo') }}">
                                             <i class="fas fa-file-invoice-dollar"></i>
                                             <span>Todos los Préstamos</span>
                                         </a>
@@ -533,9 +535,9 @@
                                 </ul>
 
                                 <ul class="nav-children"
-                                    style="{{ request()->routeIs('admin.prestamo') ? 'display: block !important;' : '' }}">
+                                    style="{{ request()->routeIs('admin.prestamo.create') ? 'display: block !important;' : '' }}">
                                     <li class="{{ request()->routeIs('admin.prestamo.create') ? 'nav-active' : '' }}">
-                                        <a class="nav-link" href="{{ route('admin.prestamo') }}">
+                                        <a class="nav-link" href="{{ route('admin.prestamo.create') }}">
                                             <i class="fas fa-circle-plus"></i>
                                             <span>Nuevo Préstamo</span>
                                         </a>

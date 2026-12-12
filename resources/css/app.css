@@ -5,3 +5,46 @@
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
+
+
+
+
+.ts-wrapper {
+    width: 100%;
+}
+
+.ts-control {
+    min-height: 44px !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 8px !important;
+    padding: 10px 12px !important;
+    padding-left: 40px !important;
+    font-size: 13px !important;
+    box-shadow: none !important;
+    background-color: white !important;
+}
+
+.ts-control.focus {
+    border-color: #0a0a0a !important;
+    box-shadow: 0 0 0 2px rgba(38, 154, 213, 0.12) !important;
+}
+
+.ts-dropdown {
+    border-radius: 8px !important;
+    border: 1px solid #e2e8f0 !important;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.08) !important;
+    font-size: 13px !important;
+}
+
+.ts-dropdown .option {
+    padding: 10px 12px !important;
+}
+
+.ts-dropdown .active {
+    background-color: #e5f3fb !important;
+    color: #0a0a0a !important;
+}
+
+.ts-control input {
+    font-size: 13px !important;
+}

@@ -1,7 +1,7 @@
 //
 import './cliente';
 import './prestamo';
-
+import './cuotaprestamo';
 
 document.addEventListener('DOMContentLoaded', function () {
     const buscador = document.getElementById('buscador');

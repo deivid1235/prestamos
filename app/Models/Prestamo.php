@@ -31,4 +31,10 @@ class Prestamo extends Model
     {
         return $this->belongsTo(TipoGarantia::class);
     }
+
+    public function cuotas()
+    {
+        return $this->hasMany(CuotaPrestamo::class, 'prestamo_id');
+    }
+
 }
