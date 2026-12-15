@@ -10,4 +10,9 @@ class TipoDocumento extends Model
     {
         return $this->hasMany(Cliente::class);
     }
+    
+    public function usuarios()
+    {
+        return $this->hasMany(Usuario::class, 'tipo_documento_id');
+    }
 }

@@ -35,5 +35,10 @@ class Cliente extends Model
     {
         return $this->hasMany(Prestamo::class);
     }
+    
+    public function sucursales()
+    {
+        return $this->hasMany(Sucursal::class, 'cliente_id');
+    }
 
 }

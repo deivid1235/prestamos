@@ -63,15 +63,14 @@ class ConfiguracionSeeder extends Seeder
         }
 
         $plazos = [
-            ['nombre' => 'Préstamo semanal', 'cantidad' => 1, 'unidad' => 'Semanas'],
-            ['nombre' => 'Préstamo quincenal', 'cantidad' => 1, 'unidad' => 'Quincenas'],
-            ['nombre' => 'Préstamo mensual', 'cantidad' => 1, 'unidad' => 'Meses'],
-            ['nombre' => 'Préstamo bimestral', 'cantidad' => 2, 'unidad' => 'Meses'],
-            ['nombre' => 'Préstamo trimestral', 'cantidad' => 3, 'unidad' => 'Meses'],
-            ['nombre' => 'Préstamo semestral', 'cantidad' => 6, 'unidad' => 'Meses'],
-            ['nombre' => 'Préstamo anual', 'cantidad' => 1, 'unidad' => 'Años'],
-            ['nombre' => 'Préstamo a 15 días', 'cantidad' => 15, 'unidad' => 'Días'],
-            ['nombre' => 'Préstamo a 30 días', 'cantidad' => 30, 'unidad' => 'Días'],
+            ['nombre' => 'semanal', 'cantidad' => 1, 'unidad' => 'Semanas'],
+            ['nombre' => 'quincenal', 'cantidad' => 1, 'unidad' => 'Quincenas'],
+            ['nombre' => 'mensual', 'cantidad' => 1, 'unidad' => 'Meses'],
+            ['nombre' => 'bimestral', 'cantidad' => 2, 'unidad' => 'Meses'],
+            ['nombre' => 'trimestral', 'cantidad' => 3, 'unidad' => 'Meses'],
+            ['nombre' => 'semestral', 'cantidad' => 6, 'unidad' => 'Meses'],
+            ['nombre' => 'anual', 'cantidad' => 1, 'unidad' => 'Años'],
+            ['nombre' => 'quincenal', 'cantidad' => 15, 'unidad' => 'Días'],
         ];
         foreach ($plazos as $plazo) {
             $unidad = DB::table('unidads')->where('nombre', $plazo['unidad'])->first();

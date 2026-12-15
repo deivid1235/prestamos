@@ -1,34 +1,24 @@
-
 document.addEventListener('DOMContentLoaded', function () {
     const selectorBotones = '#btnGenerarCuotas, .btnGenerarCuotas';
     const formulariosRegistrados = new WeakSet();
-
+    const valoresIniciales = new WeakMap();
     function aCentimos(numero) {
         return Math.round((Number(numero) + Number.EPSILON) * 100);
     }
-
     function deCentimos(numero) {
         return Number((numero / 100).toFixed(2));
     }
-
-    function redondear(numero) {
-        return deCentimos(aCentimos(numero));
-    }
-
     function formatearMonto(numero) {
         return Number(numero || 0).toLocaleString('es-PE', {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2
         });
     }
-
     function formatoMoneda(numero) {
         return 'S/ ' + formatearMonto(numero);
     }
-
     function mostrarAlerta(mensaje, tipo = 'error') {
         let alerta = document.getElementById('alertaError');
-
         if (!alerta) {
             alerta = document.createElement('div');
             alerta.id = 'alertaError';
@@ -36,7 +26,6 @@ document.addEventListener('DOMContentLoaded', function () {
                 'fixed top-4 left-1/2 -translate-x-1/2 z-[999999]';
             document.body.appendChild(alerta);
         }
-
         const configuracion = {
             error: {
                 clase: 'bg-red-50 border-red-100 text-red-600',
@@ -64,14 +53,50 @@ document.addEventListener('DOMContentLoaded', function () {
                 <span></span>
             </div>
         `;
-
         alerta.querySelector('span').textContent = mensaje;
-
         clearTimeout(alerta.timeout);
-
         alerta.timeout = setTimeout(function () {
             alerta.remove();
         }, 3500);
+    }
+
+    function obtenerFirmaFinanciera(formulario) {
+        const campos = [
+            'monto',
+            'tasa_interes',
+            'formato_pago',
+            'tipo_interes_id',
+            'plazo_prestamo_id',
+            'fecha_inicio',
+            'fecha_primer_pago'
+        ];
+
+        return campos.map(function (nombre) {
+            const campo = formulario.querySelector(`[name="${nombre}"]`);
+
+            if (!campo) {
+                return '';
+            }
+            const valor = campo.value.trim();
+
+            if (nombre === 'monto') {
+                return String(aCentimos(valor || 0));
+            }
+
+            if (nombre === 'tasa_interes') {
+                return String(Number(valor || 0).toFixed(6));
+            }
+
+            return valor;
+        }).join('|');
+    }
+
+    function esEdicion(formulario) {
+        const metodo = formulario.querySelector('[name="_method"]');
+
+        return metodo
+            ? ['PUT', 'PATCH'].includes(metodo.value.toUpperCase())
+            : false;
     }
 
     function obtenerElementos(boton) {
@@ -91,7 +116,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const plazo = buscar('plazo_prestamo_id');
 
         let inputCuotas = contexto.querySelector(
-            '[name="cuotas_json"], #cuotas_json'
+            '[name="cuotas_json"], [name="cuotas"], #cuotas_json'
         );
 
         if (!inputCuotas && !prestamoId) {
@@ -111,31 +136,15 @@ document.addEventListener('DOMContentLoaded', function () {
             contenedor = document.getElementById('contenedorCuotas');
             mensaje = document.getElementById('mensajeSinCuotas');
         }
-
-        return {
-            prestamoId,
-            formulario,
-            contexto,
-            monto,
-            tasa,
-            formato,
-            fecha,
-            plazo,
-            inputCuotas,
-            tbody,
-            contenedor,
-            mensaje
-        };
+        return {prestamoId,formulario,contexto,monto,tasa,formato,fecha,plazo,inputCuotas,tbody,contenedor,mensaje};
     }
 
     function formatearFecha(fecha) {
         const anio = fecha.getFullYear();
         const mes = String(fecha.getMonth() + 1).padStart(2, '0');
         const dia = String(fecha.getDate()).padStart(2, '0');
-
         return `${anio}-${mes}-${dia}`;
     }
-
     function incrementarFecha(fecha, formato) {
         if (formato.includes('diario')) {
             fecha.setDate(fecha.getDate() + 1);
@@ -158,28 +167,21 @@ document.addEventListener('DOMContentLoaded', function () {
             fecha.setDate(Math.min(diaOriginal, ultimoDia));
         }
     }
-
     function generarCuotasJS(boton) {
         const elementos = obtenerElementos(boton);
 
-        const {
-            prestamoId,
-            monto,
-            tasa,
-            formato,
-            fecha,
-            plazo,
-            inputCuotas
-        } = elementos;
-
-        if (inputCuotas) {
-            inputCuotas.value = '';
-        }
-
+        const { prestamoId, monto, tasa,formato, fecha,plazo,inputCuotas} = elementos;
         if (!monto || !tasa || !formato || !fecha || !plazo) {
             mostrarAlerta('No se encontraron todos los campos del préstamo.');
             return false;
         }
+        if (!inputCuotas) {
+            mostrarAlerta('No se encontró el campo para guardar las cuotas.');
+            return false;
+        }
+        
+        inputCuotas.dataset.modificadas = 'false';
+        inputCuotas.value = '';
 
         const capitalInicial = Number(monto.value);
         const tasaPorcentaje = Number(tasa.value);
@@ -351,12 +353,8 @@ document.addEventListener('DOMContentLoaded', function () {
             return false;
         }
 
-        if (inputCuotas) {
-            inputCuotas.value = JSON.stringify(cuotas);
-        } else {
-            mostrarAlerta('No se encontró el campo cuotas_json.');
-            return false;
-        }
+        inputCuotas.value = JSON.stringify(cuotas);
+        inputCuotas.dataset.modificadas = 'true';
 
         console.log('Préstamo:', prestamoId || 'Nuevo');
         console.log('Cuotas generadas:', cuotas);
@@ -522,7 +520,11 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     document.addEventListener('click', function (event) {
-        const boton = event.target.closest(selectorBotones);
+        const objetivo = event.target;
+
+        if (!(objetivo instanceof Element)) return;
+
+        const boton = objetivo.closest(selectorBotones);
 
         if (!boton) return;
 
@@ -534,7 +536,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const tieneGenerador = formulario.querySelector(selectorBotones);
 
         const input = formulario.querySelector(
-            '[name="cuotas_json"], #cuotas_json'
+            '[name="cuotas_json"], [name="cuotas"], #cuotas_json'
         );
 
         if (!tieneGenerador && !input) return;
@@ -542,10 +544,46 @@ document.addEventListener('DOMContentLoaded', function () {
 
         formulariosRegistrados.add(formulario);
 
+        valoresIniciales.set(
+            formulario,
+            obtenerFirmaFinanciera(formulario)
+        );
+
+        if (input) {
+            input.dataset.modificadas = 'false';
+        }
+
         formulario.addEventListener('submit', function (event) {
+            const edicion = esEdicion(formulario);
+
+            const firmaInicial = valoresIniciales.get(formulario);
+            const firmaActual = obtenerFirmaFinanciera(formulario);
+
+            const condicionesFinancierasCambiadas =
+                firmaInicial !== firmaActual;
+
+            const cuotasModificadas =
+                input?.dataset.modificadas === 'true';
+
+            if (edicion && !condicionesFinancierasCambiadas) {
+                return;
+            }
+
+            if (edicion && condicionesFinancierasCambiadas && !cuotasModificadas) {
+                event.preventDefault();
+
+                mostrarAlerta(
+                    'Has cambiado las condiciones del préstamo. Primero debes generar las nuevas cuotas.'
+                );
+
+                return;
+            }
+
             if (!input) {
                 event.preventDefault();
+
                 mostrarAlerta('No se encontró el campo cuotas_json.');
+
                 return;
             }
 
@@ -553,7 +591,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
             if (!valor) {
                 event.preventDefault();
-                mostrarAlerta('Primero debes generar las cuotas del préstamo.');
+
+                mostrarAlerta(
+                    'Primero debes generar las cuotas del préstamo.'
+                );
+
                 return;
             }
 
@@ -562,7 +604,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 if (!Array.isArray(cuotas) || cuotas.length === 0) {
                     event.preventDefault();
+
                     mostrarAlerta('Debes generar las cuotas del préstamo.');
+
                     return;
                 }
 
@@ -584,26 +628,44 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 if (!cuotasValidas) {
                     event.preventDefault();
-                    mostrarAlerta('Una o más cuotas tienen datos incorrectos.');
+
+                    mostrarAlerta(
+                        'Una o más cuotas tienen datos incorrectos.'
+                    );
+
                     return;
                 }
 
-                const montoPrestamo = formulario.querySelector('[name="monto"]');
+                const montoPrestamo = formulario.querySelector(
+                    '[name="monto"]'
+                );
 
-                if (montoPrestamo) {
-                    const capitalTotal = cuotas.reduce(
-                        (total, cuota) =>
-                            total + aCentimos(cuota.monto_capital),
-                        0
+                if (!montoPrestamo) {
+                    event.preventDefault();
+
+                    mostrarAlerta('No se encontró el monto del préstamo.');
+
+                    return;
+                }
+
+                const capitalInicialCentimos = aCentimos(
+                    montoPrestamo.value
+                );
+
+                const capitalTotal = cuotas.reduce(
+                    (total, cuota) =>
+                        total + aCentimos(cuota.monto_capital),
+                    0
+                );
+
+                if (capitalTotal !== capitalInicialCentimos) {
+                    event.preventDefault();
+
+                    mostrarAlerta(
+                        'El capital de las cuotas no coincide con el monto del préstamo.'
                     );
 
-                    if (capitalTotal !== aCentimos(montoPrestamo.value)) {
-                        event.preventDefault();
-                        mostrarAlerta(
-                            'El capital de las cuotas no coincide con el nuevo monto del préstamo.'
-                        );
-                        return;
-                    }
+                    return;
                 }
 
                 let capitalAcumulado = 0;
@@ -615,27 +677,34 @@ document.addEventListener('DOMContentLoaded', function () {
 
                     const saldoEsperado = Math.max(
                         0,
-                        aCentimos(montoPrestamo ? montoPrestamo.value : 0) -
-                        capitalAcumulado
+                        capitalInicialCentimos - capitalAcumulado
                     );
 
                     if (
-                        montoPrestamo &&
                         aCentimos(cuotas[i].saldo_pendiente) !== saldoEsperado
                     ) {
                         event.preventDefault();
+
                         mostrarAlerta(
                             `El saldo pendiente de la cuota ${i + 1} es incorrecto.`
                         );
+
                         return;
                     }
                 }
 
-                if (
-                    cuotas[cuotas.length - 1].saldo_pendiente !== 0
-                ) {
+                const saldoFinal = Number(
+                    cuotas[cuotas.length - 1].saldo_pendiente
+                );
+
+                if (Math.abs(saldoFinal) > 0.01) {
                     event.preventDefault();
-                    mostrarAlerta('La última cuota debe dejar el saldo en cero.');
+
+                    mostrarAlerta(
+                        'La última cuota debe dejar el saldo en cero.'
+                    );
+
+                    return;
                 }
 
             } catch (error) {

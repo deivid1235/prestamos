@@ -470,12 +470,14 @@
                 <div class="nano-content">
                     <nav id="menu" class="nav-main-wrapper">
                         <ul class="nav-main">
-                            <li class="{{ request()->routeIs('dashboard') ? 'nav-active' : '' }}">
-                                <a class="nav-link" href="{{ route('dashboard') }}">
-                                    <i class="fa-regular fa-compass"></i>
-                                    <span>DASHBOARD</span>
-                                </a>
-                            </li>
+                            @can('admin.dashboard') 
+                                <li class="{{ request()->routeIs('dashboard') ? 'nav-active' : '' }}">
+                                    <a class="nav-link" href="{{ route('dashboard') }}">
+                                        <i class="fa-regular fa-compass"></i>
+                                        <span>DASHBOARD</span>
+                                    </a>
+                                </li>
+                            @endcan
 
                             {{-- CLIENTES --}}
                             <li class="nav-parent {{ request()->routeIs('admin.cliente','admin.cliente.reporte') ? 'nav-expanded' : '' }}"
@@ -604,6 +606,47 @@
                                 <ul class="nav-children">
                                     <li><a class="nav-link" href="#"><i class="fas fa-lock"></i> <span>Abrir Caja</span></a></li>
                                     <li><a class="nav-link" href="#"><i class="fas fa-clock-rotate-left"></i> <span>Historial de Caja</span></a></li>
+                                </ul>
+                            </li>
+
+                            {{-- USUARIOS --}}
+                            <li class="nav-parent {{ request()->routeIs('admin.usuario') ? 'nav-expanded' : '' }}"
+                                style="{{ request()->routeIs('admin.usuario') ? 'display: block;' : '' }}">
+                                <a class="nav-link" href="#">
+                                    <i class="fas fa-users"></i>
+                                    <span>Usuarios</span>
+                                    <i class="fas fa-chevron-down chevron"></i>
+                                </a>
+
+                                <ul class="nav-children"
+                                    style="{{ request()->routeIs('admin.usuario') ? 'display: block !important;' : '' }}">
+
+                                    <li class="{{ request()->routeIs('admin.usuario') ? 'nav-active' : '' }}">
+                                        <a class="nav-link" href="{{ route('admin.usuario') }}">
+                                            <i class="fas fa-user-plus"></i>
+                                            <span>Gestión de Usuarios</span>
+                                        </a>
+                                    </li>
+
+                                </ul>
+                            </li>
+                            {{-- SUCURSALES --}}
+                            <li class="nav-parent {{ request()->routeIs('admin.sucursal') ? 'nav-expanded' : '' }}"
+                                style="{{ request()->routeIs('admin.sucursal') ? 'display: block;' : '' }}">
+
+                                <a class="nav-link" href="#">
+                                    <i class="fas fa-building"></i>
+                                    <span>Sucursales</span>
+                                    <i class="fas fa-chevron-down chevron"></i>
+                                </a>
+                                <ul class="nav-children"
+                                    style="{{ request()->routeIs('admin.sucursal') ? 'display: block !important;' : '' }}">
+                                    <li class="{{ request()->routeIs('admin.sucursal') ? 'nav-active' : '' }}">
+                                        <a class="nav-link" href="{{ route('admin.sucursal') }}">
+                                            <i class="fas fa-plus-circle"></i>
+                                            <span>Gestión de Sucursales</span>
+                                        </a>
+                                    </li>
                                 </ul>
                             </li>
 

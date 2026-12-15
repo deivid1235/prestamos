@@ -10,9 +10,8 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 
 Route::middleware('auth')->group(function () {
-    Route::get('/dashboard', function () {return view('admin.dashboard');})->name('dashboard');
-    Route::get('/configuracion/menu', function () {
-    return view('admin.configuracion.configuracion_menu');})->name('configuracion.menu');
+    Route::get('/dashboard', function () {return view('admin.dashboard');})->name('dashboard')->middleware('auth', 'can:admin.dashboard');
+    Route::get('/configuracion/menu', function () {return view('admin.configuracion.configuracion_menu');})->name('configuracion.menu');
     //Roles
     Route::get('/configuracion/roles', [App\Http\Controllers\RolesController::class, 'index'])->name('configuracion.roles')->middleware('auth');
     Route::post('/configuracion/roles', [App\Http\Controllers\RolesController::class, 'store'])->name('configuracion.roles.store')->middleware('auth');
@@ -94,5 +93,15 @@ Route::middleware('auth')->group(function () {
     Route::get('/admin/prestamo/reporte/pdf/{prestamo}', [App\Http\Controllers\ReportePrestamoController::class, 'pdf'])->name('admin.prestamo.reporte.pdf')->middleware('auth');
     //ReporteCuota
     Route::get('/admin/cuota/reporte', [App\Http\Controllers\ReporteCuotaController::class, 'index'])->name('admin.cuota.reporte')->middleware('auth');
-
+    Route::get('/admin/cuota/reportess/pdf', [App\Http\Controllers\ReporteCuotaController::class, 'pdf'])->name('admin.cuota.reporte.pdf')->middleware('auth');
+    //Usuario  
+    Route::get('/admin/usuario', [App\Http\Controllers\UsuarioController::class, 'index'])->name('admin.usuario')->middleware('auth');
+    Route::post('/admin/usuario', [App\Http\Controllers\UsuarioController::class, 'store'])->name('admin.usuario.store')->middleware('auth');
+    Route::put('/admin/usuario/{usuario}', [App\Http\Controllers\UsuarioController::class, 'update'])->name('admin.usuario.update')->middleware('auth');
+    Route::delete('/admin/usuario/{usuario}', [App\Http\Controllers\UsuarioController::class, 'destroy'])->name('admin.usuario.destroy')->middleware('auth');
+    //Sucursal
+    Route::get('/admin/sucursal', [App\Http\Controllers\SucursalController::class, 'index'])->name('admin.sucursal')->middleware('auth');
+    Route::post('/admin/sucursal', [App\Http\Controllers\SucursalController::class, 'store'])->name('admin.sucursal.store')->middleware('auth');
+    Route::put('/admin/sucursal/{id}', [App\Http\Controllers\SucursalController::class, 'update'])->name('admin.sucursal.update')->middleware('auth');
+    Route::delete('/admin/sucursal/{id}', [App\Http\Controllers\SucursalController::class, 'destroy'])->name('admin.sucursal.destroy')->middleware('auth');
 });

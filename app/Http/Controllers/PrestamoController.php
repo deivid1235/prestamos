@@ -372,9 +372,7 @@ class PrestamoController extends Controller
             || $validated['formato_pago'] !== $prestamo->formato_pago
             || (int) $validated['tipo_interes_id'] !== (int) $prestamo->tipo_interes_id
             || round((float) $validated['tasa_interes'], 6) !== round((float) $prestamo->tasa_interes, 6)
-            || (int) $validated['plazo_prestamo_id'] !== (int) $prestamo->plazo_prestamo_id
-            || $validated['fecha_inicio'] !== $fechaInicioAnterior
-            || $validated['fecha_primer_pago'] !== $fechaPrimerPagoAnterior;
+            || (int) $validated['plazo_prestamo_id'] !== (int) $prestamo->plazo_prestamo_id;
         $cuotasValidadas = [];
         if ($modificaCondicionesFinancieras) {
             $cuotas = json_decode($validated['cuotas'] ?? '', true);
@@ -601,7 +599,6 @@ class PrestamoController extends Controller
                 ->withInput();
         }
     }
-
 
 
 

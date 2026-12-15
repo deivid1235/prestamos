@@ -13,12 +13,9 @@ class RolePermissionSeeder extends Seeder
     {
         app()[PermissionRegistrar::class]->forgetCachedPermissions();
 
-        $admin = Role::firstOrCreate([
-            'name' => 'ADMINISTRADOR',
-            'guard_name' => 'web',
-        ]);
+        $admin = Role::firstOrCreate(['name' => 'ADMINISTRADOR','guard_name' => 'web',]);
         // Configuración
-        //Permission::create(['name' => 'admin.dashboard.index'])->syncRoles($admin);
+        Permission::create(['name' => 'admin.dashboard'])->syncRoles($admin);
         app()[PermissionRegistrar::class]->forgetCachedPermissions();
     }
 }
