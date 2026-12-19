@@ -34,7 +34,7 @@
         </div>
         <div class="px-6 py-6">
             <ul class="space-y-4 list-disc list-inside marker:text-slate-800">
-                <li><a href="" class="text-gray-800 text-sm hover:underline">Empresa</a></li>
+                <li><a href="{{ route('configuracion.empresa') }}" class="text-gray-800 text-sm hover:underline">Empresa</a></li>
                 <li><a href="{{ route('configuracion.tipocliente') }}" class="text-gray-800 text-sm hover:underline">Tipo Cliente</a></li> 
             </ul>
         </div>
@@ -42,16 +42,25 @@
 
     <div class="col-span-12 md:col-span-4 bg-white rounded-2xl shadow-md overflow-hidden">
         <div class="bg-blue-50 px-3 py-1">
-            <h2 class="text-blue-900 font-bold text-base">Plantillas PDF</h2>
+            <h2 class="text-blue-900 font-bold text-base">
+                Comprobantes y Series
+            </h2>
         </div>
         <div class="px-6 py-6">
             <ul class="space-y-4 list-disc list-inside marker:text-slate-800">
-                <li><a href="#" class="text-gray-800 text-sm hover:underline">PDF</a></li>
-                <li><a href="#" class="text-gray-800 text-sm hover:underline">PDF - Ticket</a></li>
-                <li><a href="#" class="text-gray-800 text-sm hover:underline">Pre Impresos</a></li>
+                <li>
+                    <a href="{{ route('configuracion.comprobante') }}" class="text-gray-800 text-sm hover:underline">Gestionar comprobantes</a>
+                </li>
+                <li>
+                    <a href="{{ route('configuracion.serie') }}" class="text-gray-800 text-sm hover:underline">Gestionar series</a>
+                </li>
+                <li>
+                    <a href="{{ route('configuracion.metodopago') }}" class="text-gray-800 text-sm hover:underline">Metodo pago</a>
+                </li>
             </ul>
         </div>
     </div>
+
 
     <div class="col-span-12 md:col-span-4 bg-white rounded-2xl shadow-md overflow-hidden">
         <div class="bg-blue-50 px-3 py-1">

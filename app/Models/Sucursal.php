@@ -17,5 +17,10 @@ class Sucursal extends Model
     {
         return $this->belongsTo(Cliente::class, 'cliente_id');
     }
+
+    public function series()
+    {
+        return $this->hasMany(Serie::class, 'sucursal_id');
+    }
     
 }

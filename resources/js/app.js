@@ -3,6 +3,8 @@ import './cliente';
 import './prestamo';
 import './cuotaprestamo';
 import './usuario';
+import './empresa';
+import './metodopago';
 
 document.addEventListener('DOMContentLoaded', function () {
     const buscador = document.getElementById('buscador');

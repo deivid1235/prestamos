@@ -75,6 +75,29 @@ Route::middleware('auth')->group(function () {
     Route::get('/configuracion/plazoprestamo/{id}/edit', [App\Http\Controllers\PlazoPrestamoController::class, 'edit'])->name('configuracion.plazoprestamo.edit')->middleware('auth');
     Route::put('/configuracion/plazoprestamo/{id}', [App\Http\Controllers\PlazoPrestamoController::class, 'update'])->name('configuracion.plazoprestamo.update')->middleware('auth');
     Route::delete('/configuracion/plazoprestamo/{id}', [App\Http\Controllers\PlazoPrestamoController::class, 'destroy'])->name('configuracion.plazoprestamo.destroy')->middleware('auth');
+    //Tipo de comprobante
+    Route::get('/configuracion/comprobante', [App\Http\Controllers\GestionComprobanteController::class, 'index'])->name('configuracion.comprobante')->middleware('auth');
+    Route::post('/configuracion/comprobante', [App\Http\Controllers\GestionComprobanteController::class, 'store'])->name('configuracion.comprobante.store')->middleware('auth');
+    Route::get('/configuracion/comprobante/{id}/edit', [App\Http\Controllers\GestionComprobanteController::class, 'edit'])->name('configuracion.comprobante.edit')->middleware('auth');
+    Route::put('/configuracion/comprobante/{id}', [App\Http\Controllers\GestionComprobanteController::class, 'update'])->name('configuracion.comprobante.update')->middleware('auth');
+    Route::delete('/configuracion/comprobante/{id}', [App\Http\Controllers\GestionComprobanteController::class, 'destroy'])->name('configuracion.comprobante.destroy')->middleware('auth');
+    //Serie
+    Route::get('/configuracion/serie', [App\Http\Controllers\SerieController::class, 'index'])->name('configuracion.serie')->middleware('auth');
+    Route::post('/configuracion/serie', [App\Http\Controllers\SerieController::class, 'store'])->name('configuracion.serie.store')->middleware('auth');
+    Route::get('/configuracion/serie/{id}/edit', [App\Http\Controllers\SerieController::class, 'edit'])->name('configuracion.serie.edit')->middleware('auth');
+    Route::put('/configuracion/serie/{id}', [App\Http\Controllers\SerieController::class, 'update'])->name('configuracion.serie.update')->middleware('auth');
+    Route::delete('/configuracion/serie/{id}', [App\Http\Controllers\SerieController::class, 'destroy'])->name('configuracion.serie.destroy')->middleware('auth');
+    //Empresa
+    Route::get('/configuracion/empresa', [App\Http\Controllers\EmpresaController::class, 'index'])->name('configuracion.empresa')->middleware('auth');
+    Route::post('/configuracion/empresa', [App\Http\Controllers\EmpresaController::class, 'store'])->name('configuracion.empresa.store')->middleware('auth');
+    Route::delete('/configuracion/empresa/{id}/eliminar-logo', [App\Http\Controllers\EmpresaController::class, 'eliminarLogo'])->name('configuracion.compania.eliminar-logo')->middleware('auth');
+    Route::put('/configuracion/empresa/{id}', [App\Http\Controllers\EmpresaController::class, 'update'])->name('configuracion.empresa.update')->middleware('auth');
+    //Metodo pago
+    Route::get('/configuracion/metodopago', [App\Http\Controllers\MetodoPagoController::class, 'index'])->name('configuracion.metodopago')->middleware('auth');
+    Route::post('/configuracion/metodopago', [App\Http\Controllers\MetodoPagoController::class, 'store'])->name('configuracion.metodopago.store')->middleware('auth');
+    Route::put('/configuracion/metodopago/{id}', [App\Http\Controllers\MetodoPagoController::class, 'update'])->name('configuracion.metodopago.update')->middleware('auth');
+    Route::delete('/configuracion/metodopago/{id}', [App\Http\Controllers\MetodoPagoController::class, 'destroy'])->name('configuracion.metodopago.destroy')->middleware('auth');
+
     // Tipo Garantia
     Route::get('/configuracion/tipogarantia', [App\Http\Controllers\TipoGarantiaController::class, 'index'])->name('configuracion.tipogarantia')->middleware('auth');
     Route::post('/configuracion/tipogarantia', [App\Http\Controllers\TipoGarantiaController::class, 'store'])->name('configuracion.tipogarantia.store')->middleware('auth');
